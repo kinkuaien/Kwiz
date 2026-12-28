@@ -1,0 +1,31 @@
+const fs=require('node:fs')
+const {hosted,read}=require('../scripts/host.cjs')
+const html=hosted('member'), guest=hosted('guest')
+if(!html.includes('window.cloudSync=')||!html.includes('data-account="__KWIZ_USER__"')||
+    guest.includes('window.cloudSync=')||guest.includes('__KWIZ_USER__'))throw Error('Host separation failed')
+const config=JSON.parse(read('independent/wrangler.jsonc'))
+if(process.env.KWIZ_INCLUDE_COURSE!=='1'){
+  if(config.assets.directory!=='./public-empty'||config.assets.run_worker_first!==true)throw Error('Use the empty public asset directory')
+  const dir=__dirname+'/public-empty'
+  fs.mkdirSync(dir,{recursive:true})
+  if(fs.readdirSync(dir).some(n=>n!=='placeholder.txt'))throw Error('Unexpected files in public-empty')
+  fs.writeFileSync(dir+'/placeholder.txt','')
+  fs.writeFileSync(__dirname+'/bundle.js','export const html='+JSON.stringify(html)+';export const guest='+JSON.stringify(guest)+';export const reader="";export const drafts="[]"')
+  return
+}
+if(config.assets?.run_worker_first!==true||config.assets.binding!=='PAGES'||config.assets.directory!=='../dist/Bio/pages')
+  throw Error('Reader assets must always be behind the account check')
+const path=require('node:path')
+const expected=new Set([289,175,340].flatMap((n,i)=>Array.from({length:n},(_,j)=>i+'-'+(j+1)+'.jpg')))
+const files=fs.readdirSync(path.resolve(__dirname,config.assets.directory),{withFileTypes:true})
+if(files.length!==expected.size||files.some(item=>!item.isFile()||!expected.has(item.name)))
+  throw Error('Expected the 804 indexed pages only. Check dist/Bio/pages before publishing.')
+const info=read('scripts/bio.js')
+const names=info.split("const names='")[1].split("'")[0].split(/\s+/)
+const starts=JSON.parse(info.split('const starts=')[1].split('const sizes')[0])
+if(starts.length!==3||starts.some(s=>s.length!==names.length))throw Error('Invalid chapter index')
+const prepareDrafts=require('../scripts/proof.cjs')
+const drafts=prepareDrafts(JSON.parse(read('dist/Bio/review.json')),names,starts)
+const reader=read('independent/reader.html').replace('/* KWIZ:INDEX */',()=>JSON.stringify({names,starts}))+'\n'+read('independent/proof.html')
+if(!html.includes('<!-- KWIZ:READER -->')||!reader.includes('kwizReader'))throw Error('Missing reader')
+fs.writeFileSync(__dirname+'/bundle.js','export const html='+JSON.stringify(html)+';export const guest='+JSON.stringify(guest)+';export const reader='+JSON.stringify(reader)+';export const drafts='+JSON.stringify(JSON.stringify(drafts)))

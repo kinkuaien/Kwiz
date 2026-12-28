@@ -1,0 +1,15 @@
+{
+  "name":"kwiz-demo",
+  "main":"server.mjs",
+  "compatibility_date":"2026-06-01",
+  "workers_dev":true,
+  "assets":{
+    "directory":"./public-empty",
+    "binding":"PAGES",
+    "run_worker_first":true,
+    "html_handling":"none"
+  },
+  "preview_urls":false,
+  "durable_objects":{"bindings":[{"name":"LIBRARY","class_name":"Library"}]},
+  "migrations":[{"tag":"v1","new_sqlite_classes":["Library"]}]
+}

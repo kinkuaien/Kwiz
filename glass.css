@@ -1,0 +1,232 @@
+/* Account controls stay legible on the two home page treatments. */
+#accountDialog {overscroll-behavior:contain}
+#sessionLock {width:min(92vw,380px);padding:24px}
+#sessionLock h2 {margin:0 0 10px}
+#sessionLock p {line-height:1.65;margin:0 0 18px;color:var(--muted)}
+#sessionLock button {min-height:46px}
+#sessionLock .link {margin-top:6px}
+#sessionLock::backdrop {background:var(--bg);backdrop-filter:none}
+:root[data-session-locked] body>:not(#accountDialog,#sessionLock) {visibility:hidden!important}
+:root[data-session-locked] body::before {display:none!important}
+#accountForm .account-options {display:flex;align-items:center;justify-content:space-between;gap:4px 14px;flex-wrap:wrap;margin-top:7px}
+#accountForm .account-options button {min-height:44px;margin-left:auto}
+#accountForm #keepLabel {display:inline-flex;flex-direction:row;align-items:center;gap:8px;font-size:.88rem;margin:0;min-height:44px;cursor:pointer}
+#accountForm #keepLabel input {width:19px;height:19px;min-height:0;accent-color:var(--accent);margin:0;padding:0;flex-shrink:0}
+#accountForm #keepHint {font-size:.8rem;line-height:1.55;margin:1px 0 15px}
+#accountForm #accountError:not(:empty) {padding:6px 0}
+#accountForm input[aria-invalid] {border-color:var(--red)}
+#accountForm #switchAccount:not([hidden]) {min-height:42px;margin-top:9px}
+#accountForm input:read-only:not([type=checkbox]) {color:var(--muted)}
+.accountBar button.device-access {max-width:46%;margin-right:auto;flex-shrink:1;min-width:0;gap:5px;color:var(--ink)}
+.accountBar button.device-access b {max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.accountBar button.device-access svg {flex-shrink:0}
+:root body .home-intro .accountBar button.device-access {color:white}
+#loginDevices .device-user,#loginDevices li {display:flex;align-items:center;justify-content:space-between;gap:12px}
+#loginDevices .device-user {margin:0 0 14px;border-bottom:1px solid var(--line);padding:7px 0}
+#loginDevices strong {overflow-wrap:anywhere}
+#loginDevices h3 {font-size:1rem;margin:10px 0 6px}
+#loginDevices p {font-size:.87rem;line-height:1.6;margin:0 0 12px}
+#loginDevices ul {padding:0;margin:0 0 18px}
+#loginDevices li {border-bottom:1px solid var(--line);padding:12px 0;font-size:.93rem;list-style:none}
+#loginDevices small {display:block;color:var(--muted);margin-top:4px;font-size:.78rem}
+#loginDevices li>span {background:var(--wash);color:var(--strong);font-weight:550;border-radius:20px;padding:5px 10px;font-size:.79rem;white-space:nowrap}
+#loginDevices button {min-height:44px;flex-shrink:0}
+#loginDevices button[data-revoke] {min-width:44px}
+#loginDevices #exitHere {color:var(--red);margin-top:5px}
+@media(max-width:390px) {
+  .accountBar button.device-access svg:first-child {display:none}
+  .accountBar button.device-access {gap:2px}
+  #accountDialog {padding:18px}
+}
+@media(max-height:680px) {
+  #accountDialog {padding:14px 18px}
+  #accountForm h2 {margin:6px 0}
+  #accountForm .account-options {margin-top:3px}
+  #accountForm #keepHint {margin-bottom:8px}
+}
+
+/* Keep the primary action in the visible part of a resized window. */
+@media(max-height:565px){
+  #accountDialog {max-height:calc(100dvh - 16px);padding:10px 18px}
+  #accountForm {position:relative}
+  #accountForm>.row:first-child {min-height:44px}
+  #accountForm img {height:33px;width:33px;border-radius:9px}
+  #accountForm h2 {position:absolute;top:0;left:44px;right:44px;display:flex;align-items:center;min-height:44px;font-size:1.15rem;line-height:1.2;margin:0}
+  #accountForm #accountError:empty {margin:0}
+  #accountForm #keepHint {margin-bottom:6px}
+  #accountForm label {margin-top:6px;gap:4px}
+  #accountForm #switchAccount:not([hidden]) {margin-top:1px}
+  #accountForm input:not([type=checkbox]) {min-height:44px}
+}
+@media(min-width:610px) and (max-height:565px) {
+  #accountDialog {width:min(92vw,650px)}
+  #accountForm {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px}
+  #accountForm>.row,#accountForm>p,#accountForm>.account-options {grid-column:1/-1}
+  #accountForm:has(>label:nth-of-type(n+3):not([hidden])) .account-options {grid-column:auto;align-self:end;gap:0 6px}
+  #accountForm:has(#switchAccount[hidden]) .primary {grid-column:1/-1}
+  #accountForm #switchAccount {justify-self:center}
+  #accountForm .primary {align-self:center;margin:0}
+}
+
+/* One shell, one moving selection. The backdrop is confined to the controls. */
+:root {
+  --deck-inset:max(12px,var(--bottom));
+  --deck-height:66px;
+  --deck-reserve:calc(var(--deck-inset) + var(--deck-height) + 12px);
+  --deck-fill:rgb(248 251 255 / .91);
+  --deck-solid:#f8fbff;
+  --deck-ink:#253246;
+  --deck-accent:#074ebe;
+  --deck-pill:rgb(193 217 255 / .72);
+  --deck-line:rgb(255 255 255 / .88);
+  --deck-glint:rgb(255 255 255 / .87);
+  --deck-sheen:rgb(255 255 255 / .32);
+  --deck-shadow:0 8px 26px #1129531c,0 2px 6px #142b4814,0 0 0 .5px #1d35531a;
+}
+:root[data-ui-style=elegant] {
+  --deck-fill:rgb(255 250 241 / .91);
+  --deck-solid:#fffaf2;
+  --deck-ink:#352c23;
+  --deck-accent:#703f08;
+  --deck-pill:rgb(248 207 139 / .55);
+}
+:root[data-theme=dark] body,
+:root[data-ui-style=elegant] body:is([data-page="首页"],.focused) {
+  --deck-fill:rgb(25 32 44 / .92);
+  --deck-solid:#1b2230;
+  --deck-ink:#edf3ff;
+  --deck-accent:#c4ddff;
+  --deck-pill:rgb(100 157 246 / .26);
+  --deck-line:rgb(255 255 255 / .21);
+  --deck-glint:rgb(255 255 255 / .22);
+  --deck-sheen:rgb(255 255 255 / .09);
+  --deck-shadow:0 8px 26px #0003,0 2px 6px #0002,0 0 0 .5px #0003;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme=light]) {
+    --deck-fill:rgb(25 32 44 / .92);
+    --deck-solid:#1b2230; --deck-ink:#edf3ff; --deck-accent:#c4ddff;
+    --deck-pill:rgb(100 157 246 / .26);
+    --deck-line:rgb(255 255 255 / .21); --deck-glint:rgb(255 255 255 / .22); --deck-sheen:rgb(255 255 255 / .09);
+    --deck-shadow:0 8px 26px #0003,0 2px 6px #0002,0 0 0 .5px #0003;
+  }
+}
+:root[data-ui-style=elegant] body:is([data-page="首页"],.focused),
+:root[data-ui-style=elegant][data-theme=dark] body {
+  --deck-fill:rgb(35 31 26 / .84); --deck-solid:#29241e;
+  --deck-ink:#fff8ed; --deck-accent:#ffdfa2; --deck-pill:rgb(253 213 149 / .17);
+}
+@media(prefers-color-scheme:dark){
+  :root[data-ui-style=elegant]:not([data-theme=light]) body {
+    --deck-fill:rgb(35 31 26 / .9); --deck-solid:#29241e;
+    --deck-ink:#fff8ed; --deck-accent:#ffdfa2; --deck-pill:rgb(253 213 149 / .17);
+  }
+}
+@media(max-width:700px){
+  :root body:not(.focused) {padding-bottom:var(--deck-reserve)}
+  :root {scroll-padding-bottom:calc(var(--deck-reserve) + 8px)}
+  :root body:not(.focused) #notice:not(:empty) {bottom:var(--deck-reserve)}
+  :root body:not(.focused) .form-actions {bottom:calc(var(--deck-reserve) - 4px)}
+  :root body .bar #tabs {
+    position:fixed;inset:auto 0 var(--deck-inset);z-index:10;isolation:isolate;
+    display:grid;grid-template-columns:repeat(var(--tab-count,5),minmax(0,1fr));
+    margin:auto;width:min(510px,calc(100% - clamp(20px,6.6vw,38px)));
+    height:var(--deck-height);padding:5px;gap:0;align-items:stretch;
+    border:1px solid var(--deck-line);border-radius:999px;
+    background:linear-gradient(165deg,var(--deck-sheen),transparent 48%),var(--deck-fill);
+    -webkit-backdrop-filter:saturate(165%) blur(26px);backdrop-filter:saturate(165%) blur(26px);
+    box-shadow:inset 0 .5px .5px var(--deck-glint),inset 0 -1px 1px #00000009,var(--deck-shadow);
+    touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;
+  }
+  :root body #tabs::before {
+    content:"";position:absolute;top:5px;bottom:5px;left:5px;
+    width:calc((100% - 10px) / var(--tab-count,5));border-radius:999px;
+    background:var(--deck-pill);box-shadow:inset 0 1px 1px var(--deck-glint),inset 0 -1px 1px #00000008;
+    opacity:0;pointer-events:none;
+    transform:translateX(calc(var(--preview-at,var(--tab-index,0)) * 100%));
+    transition:transform .34s cubic-bezier(.21,.88,.27,1.16),opacity .16s;
+  }
+  :root body #tabs:is(:has([aria-current]),.sliding)::before {opacity:1}
+  :root body #tabs.sliding::before {transition:none;transform:translateX(calc(var(--preview-at,0) * 100%)) scale(1.055,1.07)}
+  :root[data-ui-style] body .bar nav#tabs button {
+    box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    min-width:0;min-height:44px;height:100%;padding:2px 0 1px;gap:3px;white-space:nowrap;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    font-size:clamp(11px,.72rem,13px);font-weight:520;line-height:1.15;
+    color:var(--deck-ink);background:transparent;border:0;border-radius:999px;box-shadow:none;
+    outline-offset:-2px;transition:color .18s,transform .15s;cursor:pointer;
+  }
+  :root[data-ui-style] body .bar nav#tabs button .glyph {
+    display:block;box-sizing:border-box;width:22px;height:22px;padding:0;stroke-width:1.85;
+    background:transparent;border-radius:0;color:inherit;transition:transform .2s;
+  }
+  :root body .bar nav#tabs button::after {display:none}
+  :root[data-ui-style] body .bar nav#tabs:not(.sliding) button[aria-current],
+  :root[data-ui-style] body .bar nav#tabs button[data-preview] {color:var(--deck-accent);font-weight:670}
+  :root[data-ui-style] body .bar nav#tabs button[aria-current] .glyph {stroke-width:2.35}
+  :root[data-ui-style] body .bar nav#tabs button:active .glyph {transform:scale(.9)}
+  :root[data-ui-style] body .bar nav#tabs button:focus-visible {outline-color:var(--deck-accent)}
+  :root[data-native-deck] body .bar nav#tabs,
+  :root:is([data-software-keyboard],[data-native-ime]) body .bar nav#tabs {visibility:hidden;pointer-events:none}
+  :root:is([data-software-keyboard],[data-native-ime]) body:not(.focused) .form-actions {bottom:0}
+  :root[data-ui-style=elegant] body[data-page="首页"] {padding-bottom:0}
+  :root[data-ui-style=elegant] body .home-intro {padding-bottom:calc(var(--deck-reserve) + 12px)}
+  :root[data-ui-style=elegant] body[data-page="首页"] .bar #tabs {--deck-fill:rgb(35 31 26 / .63)}
+  :root[data-ui-style=elegant] body .bar nav#tabs button[aria-current] {font-weight:650}
+}
+@media(max-height:500px) and (max-width:700px){
+  :root {--deck-height:56px;--deck-inset:max(6px,var(--bottom))}
+  :root[data-ui-style] body .bar nav#tabs button {gap:2px;font-size:11px}
+  :root[data-ui-style] body .bar nav#tabs button .glyph {height:19px;width:19px}
+}
+@media(max-width:850px){
+  :root body.focused .workbench {padding-bottom:var(--deck-inset)}
+  :root[data-ui-style] body.focused .workbench .actions.row {
+    bottom:var(--deck-inset);width:100%;margin-inline:0;align-self:center;
+    padding:6px;gap:5px;border:1px solid var(--deck-line);border-radius:32px;
+    background:linear-gradient(165deg,var(--deck-sheen),transparent 48%),var(--deck-fill);
+    -webkit-backdrop-filter:saturate(165%) blur(26px);backdrop-filter:saturate(165%) blur(26px);
+    box-shadow:inset 0 .5px .5px var(--deck-glint),var(--deck-shadow);
+  }
+  :root[data-ui-style] body.focused .workbench .actions.row>button:not(#autoNext) {
+    min-height:46px;min-width:0;line-height:1.22;font-weight:580;border-radius:25px;
+    padding:8px 6px;gap:4px;justify-content:center;outline-offset:-2px;
+  }
+  :root[data-ui-style] body.focused .workbench .actions.row>button:not(.primary,.grade-yes,.grade-no,#autoNext){
+    background:transparent;border:0;box-shadow:none;color:var(--deck-ink);
+  }
+  :root[data-ui-style] body.focused .workbench .actions.row>button.soft:not(#autoNext) {
+    background:var(--deck-pill);color:var(--deck-accent);
+  }
+  :root[data-ui-style] body.focused .workbench .actions.row>button.primary:not(:disabled){
+    color:#fff;background:#0b57d0;border-color:transparent;box-shadow:inset 0 1px 1px #ffffff40,0 2px 4px #1637741a;
+  }
+  :root[data-ui-style=elegant] body.focused .workbench .actions.row>button.primary:not(:disabled){
+    background:#ffdc95;color:#372409;
+  }
+  :root[data-ui-style] body.focused .workbench .actions.row>button:not(#autoNext)::after {content:none}
+  :root[data-ui-style] body.focused .workbench .actions.row>button.grade-yes {background:var(--mint);color:var(--green)}
+  :root[data-ui-style] body.focused .workbench .actions.row>button.grade-no {background:var(--rose);color:var(--red)}
+  :root[data-ui-style] body.focused .workbench .actions.row #autoNext {bottom:calc(100% + 8px);right:0}
+  :root[data-ui-style] body.focused .workbench .actions.row>button:active:not(:disabled) {transform:scale(.98)}
+  :root body.focused #notice:not(:empty){bottom:var(--deck-reserve)}
+  :root:is([data-software-keyboard],[data-native-ime]) body.focused .workbench .actions.row {position:static}
+}
+@media(max-width:374px){
+  :root[data-ui-style] body.focused .workbench .actions.row>button:not(#autoNext){font-size:.83rem;padding-inline:2px}
+}
+@media(prefers-reduced-motion:reduce){
+  :root body #tabs::before,:root body #tabs::after,:root body #tabs button,:root body #tabs button .glyph {transition:none!important}
+  :root body #tabs button .glyph,:root body .workbench .actions.row>button {transform:none!important}
+}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){
+  :root[data-ui-style] body .bar #tabs,:root[data-ui-style] body.focused .workbench .actions.row {
+    -webkit-backdrop-filter:none;backdrop-filter:none;background:var(--deck-solid);border-color:var(--control)
+  }
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  :root body .bar #tabs,:root[data-ui-style] body.focused .workbench .actions.row {background:var(--deck-solid)}
+}
+@media(forced-colors:active){
+  #tabs button[aria-current] {outline:2px solid Highlight;outline-offset:-4px}
+}

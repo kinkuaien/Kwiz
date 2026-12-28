@@ -1,0 +1,135 @@
+/* Use the current window, not a locked device orientation. A narrow split returns
+   to the phone toolbar and the same in-memory question and answer fields. */
+/* Keep the progress ring and calendar on separate layers in older WebViews.
+   The two-column layout also appears on low-height landscape phones. */
+@media(min-width:701px){
+  :root[data-android] .home-intro .hero {contain:paint;transform:translateZ(0)}
+  :root[data-android] .home-intro .week {position:relative;isolation:isolate}
+}
+@media(min-width:701px) and (min-height:520px){
+  :root[data-tablet] {--rail-space:98px;--rail-size:76px;--rail-margin:12px}
+  :root[data-tablet] body:not(.focused) {
+    padding-left:calc(var(--rail-space) + var(--ios-left,env(safe-area-inset-left,0px)));
+    padding-right:var(--ios-right,env(safe-area-inset-right,0px));
+  }
+  :root[data-tablet] body:not(.focused) .site-header {display:block;background:none;border-bottom:0}
+  :root[data-tablet][data-ui-style=classic] body:not(.focused)::before {background:var(--bg)}
+  :root[data-tablet] body:not(.focused) .bar {min-height:76px}
+  :root[data-tablet] body:not(.focused) .bar .head-tools button {min-height:44px}
+  :root[data-tablet] body:not(.focused) .bar #theme {min-width:44px}
+  :root[data-tablet] body:not(.focused) .brand img {box-shadow:0 2px 5px #2437510a}
+  :root[data-tablet] body:not(.focused) main.shell {padding-top:8px}
+  :root[data-tablet] body:not(.focused) .shell {width:calc(100% - 40px);max-width:1190px}
+  :root[data-tablet] body:not(.focused) main.shell {padding-bottom:calc(32px + var(--bottom))}
+  :root[data-tablet] body .bar #tabs {
+    display:grid;position:fixed;z-index:10;overflow:clip;isolation:isolate;
+    left:calc(var(--rail-margin) + var(--ios-left,env(safe-area-inset-left,0px)));
+    top:var(--top);bottom:var(--bottom);margin:auto 0;width:var(--rail-size);
+    height:calc(64px * var(--tab-count,5) + 12px);grid-template-rows:repeat(var(--tab-count,5),minmax(0,1fr));gap:0;
+    border-radius:38px;padding:5px;border:1px solid var(--deck-line);
+    background:linear-gradient(147deg,var(--deck-sheen),transparent 60%),var(--deck-fill);
+    backdrop-filter:blur(26px) saturate(175%);-webkit-backdrop-filter:blur(26px) saturate(175%);
+    box-shadow:inset 0 1px .5px var(--deck-glint),var(--deck-shadow);
+    touch-action:pan-x pinch-zoom;-webkit-tap-highlight-color:transparent;
+    user-select:none;-webkit-user-select:none;
+  }
+  :root[data-tablet] body .bar #tabs::after {
+    content:"";position:absolute;inset:5px 5px auto;z-index:-1;height:64px;border-radius:32px;
+    transform:translateY(calc(100% * var(--preview-at,var(--tab-index,0))));pointer-events:none;
+    background:var(--deck-pill);box-shadow:inset 0 1px 1px var(--deck-glint);
+    opacity:0;transition:transform .27s cubic-bezier(.25,.86,.33,1.05),opacity .12s;
+  }
+  :root[data-tablet] body .bar #tabs:is(:has([aria-current]),.sliding)::after {opacity:1}
+  :root[data-tablet] body .bar #tabs.sliding::after {transition:none}
+  :root[data-tablet] body .bar #tabs.sliding button[data-preview] {color:var(--deck-accent);font-weight:680}
+  :root[data-tablet] body .bar #tabs button {
+    display:flex;flex-direction:column;gap:5px;align-items:center;justify-content:center;
+    min-height:48px;height:100%;border:0;border-radius:32px;background:none;box-shadow:none;
+    padding:0;font:550 12px/1.18 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;
+    color:var(--deck-ink);white-space:nowrap;outline-offset:-3px;
+  }
+  :root[data-tablet] body .bar #tabs:not(.sliding) button[aria-current] {color:var(--deck-accent);font-weight:680}
+  :root[data-tablet] body .bar #tabs button .glyph {display:block;width:23px;height:23px;stroke-width:1.8}
+  :root[data-tablet] body .bar #tabs button[aria-current] .glyph {stroke-width:2.25}
+  :root[data-tablet] body .bar #tabs button::after {content:none}
+  :root[data-tablet][data-native-deck] body .bar #tabs {visibility:hidden;pointer-events:none}
+  :root[data-tablet] body .bar .head-tools {margin-left:auto}
+  :root[data-tablet] body .elegant-topnav {display:none}
+  :root[data-tablet][data-ui-style=elegant] body[data-page="首页"] .site-header {height:0;padding:0}
+  :root[data-tablet][data-ui-style=elegant] body[data-page="首页"] .bar {min-height:0}
+  :root[data-tablet][data-ui-style=elegant] body[data-page="首页"] main.shell {max-width:none;width:100%;padding:0}
+  :root[data-tablet][data-ui-style=elegant] body .home-intro {
+    min-height:100dvh;padding:calc(var(--top) + 24px) 32px calc(52px + var(--bottom));
+  }
+  :root[data-tablet][data-ui-style=elegant] body .home-intro .elegant-title {margin-block:auto 0}
+  :root[data-tablet][data-ui-style=elegant] body .home-intro .accountBar {align-self:flex-end;margin:0;max-width:calc(100% - 60px)}
+  :root[data-tablet][data-ui-style=elegant] body .home-intro .elegant-entry {top:calc(var(--top) + 24px);left:32px}
+  :root[data-tablet] body:not(.focused) .manager .filters {flex-wrap:wrap}
+  :root[data-tablet] body:not(.focused) .manager .batch-bar {top:var(--top)}
+  :root[data-tablet] body .paper .topic-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+  :root[data-tablet] body .knowledge-card {max-width:min(780px,90vw)}
+  :root[data-tablet] body .accountBar button {min-height:44px}
+  :root[data-tablet] body:has(.study) .study-head .head-icon {height:44px;min-width:44px}
+}
+@media(min-width:701px) and (max-width:960px) and (min-height:520px){
+  :root[data-tablet] body:not(.focused) .shell {width:calc(100% - 28px)}
+  :root[data-tablet][data-ui-style=classic] body .home-intro {display:grid;grid-template-columns:1fr;gap:14px}
+  :root[data-tablet] body .home-intro .hero {padding:24px}
+  :root[data-tablet] body .home-intro .hero .hero-ring {width:106px;height:106px}
+  :root[data-tablet] body .quick {gap:10px}
+  :root[data-tablet] body .quick .quick-item {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px 6px}
+  :root[data-tablet] body .quick-item .glyph:last-child:not(:only-child),:root[data-tablet] body .quick-item>.glyph {display:none}
+  :root[data-tablet] body .quick-item b {margin:0}
+  :root[data-tablet] body .metrics {grid-template-columns:repeat(2,minmax(0,1fr))}
+  :root[data-tablet] body .filters {display:flex;flex-wrap:wrap}
+  :root[data-tablet] body .filters select {min-width:0;flex:1}
+  :root[data-tablet] body .stat-grid {grid-template-columns:minmax(0,1fr)}
+  :root[data-tablet] body .manager .batch-bar {position:static;flex-wrap:wrap}
+}
+@media(min-width:760px) and (min-height:520px){
+  :root[data-tablet] body.focused main.shell {width:min(100% - 44px,1260px);max-width:1260px}
+  :root[data-tablet] body.focused .study-layout {display:flex;gap:clamp(16px,2vw,32px)}
+  :root[data-tablet] body.focused .workbench {
+    display:flex;flex-direction:column;align-items:stretch;flex:1 1 auto;min-width:0;
+    padding-bottom:var(--deck-inset);gap:0;
+  }
+  :root[data-tablet] body.focused .study-rail {
+    width:clamp(252px,31vw,360px);min-width:0;align-self:flex-start;flex:none;position:sticky;
+    top:calc(var(--top) + 12px);display:grid;grid-template-columns:minmax(0,1fr);
+    gap:12px;margin-top:22px;max-height:calc(100dvh - 28px - var(--top) - var(--bottom));
+    overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin
+  }
+  :root[data-tablet] body.focused .study-rail .sheet {display:block;padding:clamp(14px,1.5vw,22px);min-width:0}
+  :root[data-tablet] body.focused .study-rail .sheet h2 {margin:0 0 12px}
+  :root[data-tablet] body .sheet-content .numbers {grid-template-columns:repeat(auto-fill,minmax(43px,1fr));gap:7px}
+  :root[data-tablet] body .sheet-content .numbers button {min-height:44px}
+  :root[data-tablet] body .sheet-controls {flex-wrap:wrap}
+  :root[data-tablet] body .sheet-controls select {max-width:100%}
+  :root[data-tablet] body.focused .study-rail .shortcuts-hint {display:flex;gap:8px;align-items:center;justify-content:center;font-size:.8rem;line-height:1.6}
+  :root[data-tablet] body.focused .workbench .study-side {padding:0}
+  :root[data-tablet] body.focused .workbench .actions.row {margin-top:auto;align-self:stretch}
+  :root[data-tablet] body .study-side #feedback {margin-bottom:18px}
+}
+@media(min-width:851px) and (min-height:520px){
+  :root[data-tablet] body.focused .workbench .actions.row {
+    position:sticky;bottom:var(--deck-inset);padding:7px;gap:8px;border-radius:32px;border:1px solid var(--deck-line);
+    background:var(--deck-fill);box-shadow:inset 0 1px 1px var(--deck-glint),var(--deck-shadow);
+    backdrop-filter:saturate(160%) blur(26px);-webkit-backdrop-filter:saturate(160%) blur(26px)
+  }
+  :root[data-tablet] body.focused .actions.row>button:not(#autoNext){
+    flex:1;min-width:0;min-height:48px;border-radius:24px;justify-content:center;padding:9px 8px
+  }
+  :root[data-tablet] body.focused .actions.row>button.primary:not(#autoNext){flex:1.45}
+  :root[data-tablet] body.focused .workbench .actions.row>.previous {background:none;border:0;color:var(--deck-ink)}
+  :root[data-tablet] body.focused .workbench .actions.row>button.soft {background:var(--deck-pill);color:var(--deck-accent)}
+  :root[data-tablet] body.focused .actions #autoNext {bottom:calc(100% + 8px)}
+}
+@media(min-width:961px) and (max-width:1120px){
+  :root[data-tablet] body .home-intro .hero .hero-ring {width:102px;height:102px}
+  :root[data-tablet] body .home-intro .hero {padding:24px}
+}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){
+  :root[data-tablet] body .bar #tabs,:root[data-tablet] body.focused .workbench .actions.row {
+    backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--deck-solid);border-color:var(--control)
+  }
+}

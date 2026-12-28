@@ -1,0 +1,131 @@
+<style>
+  .source-tools {gap:7px}
+  .source-tools button {padding-inline:12px}
+  .proof-filter {display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:14px}
+  .proof-filter input {grid-column:1/-1}
+  .proof-filter select {width:100%;min-width:0}
+  .proof-item {padding:14px 0;border-top:1px solid var(--line)}
+  .proof-item p {margin:6px 0 10px;overflow-wrap:anywhere}
+  .proof-item button,.proof-box button {padding-inline:12px;min-height:40px}
+  .proof-list {width:min(680px,96%)}
+  .proof-box .notes {overflow-wrap:anywhere;max-height:40dvh;overflow:auto}
+  .proof-box small {display:block;margin-bottom:7px}
+  #proofCount {font-size:.91rem;color:var(--muted)}
+  .proof-confirm {padding:18px 0;font-size:.95rem}
+  .proof-confirm input {flex-shrink:0}
+  @media(max-width:430px){
+    :root body .source-tools button {font-size:.83rem;padding-inline:10px;min-height:42px}
+    .proof-filter :is(input,select){font-size:16px}
+  }
+  @media(max-width:360px){
+    .source-tools {width:100%}
+    .source-tools button {flex:1}
+  }
+</style>
+<script>
+;(()=>{
+  const entry=()=>`<button class="quiet" id="proofStart" onclick="kwizProof.show()">${icon('pencil',16)}校对题目</button>`
+  const size=10
+  let topic='',issue='',search='',pageIndex=0
+  const source=(q,k)=>kwizReader.source(q.sourcePages,k)
+  function preview(row){
+    const q=row.q
+    return `<section class="panel proof-box">
+      <small>${esc(q.method)}　·　${esc(row.checks.join('、'))}</small>
+      <div class="row">
+        ${['笔记章节','原题',row.matched?'解析':'解析章节'].map((text,k)=>
+          `<button type="button" onclick="kwizReader.source([${q.sourcePages.join(',')}],${k})">${text} ${q.sourcePages[k]}</button>`).join('')}
+      </div>
+      ${row.matched?'':'<p>未匹配到本题解析，已定位到对应章节，请核对题号并补全答案。</p>'}
+      <details><summary>查看最初识别的文字</summary>
+        <div class="notes">${esc(row.raw)}</div>
+      </details>
+    </section>`
+  }
+  async function show(){
+    if(page!=='知识库'||window.cloudExpired||$('editForm'))return notify('请先登录资料所属账号')
+    openModal('校对题目','<div id="proofBody" role="status">正在读取待校对题目…</div>','proof-list')
+    const container=$('proofBody')
+    const ticket=new AbortController()
+    const timer=setTimeout(()=>ticket.abort(),18000)
+    function clearList(){
+      // A previous confirmation dialog may have queued its close event before this list opened.
+      if(modal.open&&container.isConnected)return
+      ticket.abort()
+      container.replaceChildren()
+      modal.removeEventListener('close',clearList)
+    }
+    modal.addEventListener('close',clearList)
+    let rows
+    try{
+      const response=await fetch('/proof',{cache:'no-store',signal:ticket.signal,headers:{'X-Account':kwizUser}})
+      if(response.status===401||response.status===403){
+        container.textContent='会话已失效，请回首页重新登录。'
+        return
+      }
+      if(!response.ok)throw Error()
+      rows=await response.json()
+    }catch{
+      if(container.isConnected&&modal.open)container.innerHTML='<p>无法获取校对列表，请检查网络。</p><button onclick="kwizProof.show()">重试</button>'
+      return
+    }finally{clearTimeout(timer)}
+    if(!container.isConnected||!modal.open)return
+    container.removeAttribute('role')
+    const handled=new Set(Q.map(q=>q.sourceId).filter(Boolean))
+    const pending=rows.filter(row=>!handled.has(row.q.sourceId))
+    container.innerHTML=`<p>以下题目由扫描件识别。核对原书并确认入库后，才会出现在练习中。</p>
+      <div class="proof-filter">
+        <input type="search" id="proofSearch" aria-label="搜索待校对题目" placeholder="搜索题干、题组或编号" value="${esc(search)}">
+        <select id="proofTopic" aria-label="按知识点筛选"><option value="">全部知识点</option>${set([...new Set(rows.map(row=>row.q.topic))],topic)}</select>
+        <select id="proofIssue" aria-label="按校对原因筛选"><option value="">全部原因</option>${set([...new Set(rows.flatMap(row=>row.checks))],issue)}</select>
+      </div>
+      <div id="proofCount" tabindex="-1" role="status"></div><div id="proofRows"></div>`
+    function paint(index=0){
+      search=$('proofSearch').value
+      topic=$('proofTopic').value
+      issue=$('proofIssue').value
+      const words=searchTerms(search)
+      const found=pending.filter(({q,raw,checks})=>{
+        if(topic&&q.topic!==topic||issue&&!checks.includes(issue))return false
+        const haystack=normalizedSearch([q.topic,q.method,raw].join(' '))
+        return words.every(w=>haystack.includes(w))
+      })
+      const pages=Math.ceil(found.length/size)
+      pageIndex=Math.min(index,Math.max(0,pages-1))
+      const start=pageIndex*size
+      const visible=found.slice(start,start+size)
+      $('proofCount').textContent='待校对 '+pending.length+' 条　·　已入库 '+(rows.length-pending.length)+' 条　·　匹配 '+found.length+' 条'
+      $('proofRows').innerHTML=visible.map(({q,raw,checks},k)=>`<article class="proof-item">
+        <small>${esc(q.topic)}　·　${esc(q.method)}</small>
+        <p>${esc(raw.slice(0,85))}${raw.length>85?'…':''}</p>
+        <div class="row between">
+          <small>${esc(checks.join('、'))}</small>
+          <div class="row"><button data-page-index="${k}">原题 ${q.sourcePages[1]}</button>
+            <button data-edit-index="${k}" class="soft">校对${icon('chevron-right',14)}</button></div>
+        </div></article>`).join('')||'<p>没有待校对的匹配项。</p>'
+      if(pages>1)$('proofRows').insertAdjacentHTML('beforeend',`<div class="row between">
+        <button id="proofPrev" ${pageIndex?'':'disabled'}>上一页</button>
+        <small>${pageIndex+1} / ${pages}</small><button id="proofNext" ${pageIndex+1<pages?'':'disabled'}>下一页</button></div>`)
+      $('proofRows').onclick=e=>{
+        const btn=e.target.closest('button')
+        if(!btn)return
+        if(btn.hasAttribute('data-page-index'))return source(visible[btn.dataset.pageIndex].q,1)
+        if(btn.hasAttribute('data-edit-index')){
+          const row=visible[btn.dataset.editIndex]
+          modal.close()
+          editor(undefined,undefined,row)
+          return
+        }
+        if(['proofPrev','proofNext'].includes(btn.id)){
+          paint(pageIndex+(btn.id==='proofPrev'?-1:1))
+          modal.scrollTop=0
+          $('proofCount').focus({preventScroll:true})
+        }
+      }
+    }
+    $('proofSearch').oninput=$('proofTopic').onchange=$('proofIssue').onchange=()=>paint()
+    paint(pageIndex)
+  }
+  window.kwizProof={entry,show,preview}
+})()
+</script>

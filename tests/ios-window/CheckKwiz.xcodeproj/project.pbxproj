@@ -1,0 +1,22 @@
+// !$*UTF8*$!
+{
+ archiveVersion = 1;
+ classes = {};
+ objectVersion = 56;
+ objects = {
+  000000000000000000000001 = { isa = PBXProject; compatibilityVersion = "Xcode 14.0"; mainGroup = 000000000000000000000002; productRefGroup = 000000000000000000000003; targets = (000000000000000000000004,); attributes = {LastSwiftUpdateCheck = 1600;}; projectDirPath = ""; projectRoot = ""; buildConfigurationList = 000000000000000000000005; developmentRegion = en; knownRegions = (en, Base,); };
+  000000000000000000000002 = { isa = PBXGroup; children = (000000000000000000000003,000000000000000000000007,); sourceTree = "<group>"; };
+  000000000000000000000003 = { isa = PBXGroup; children = (000000000000000000000008,); sourceTree = "<group>"; name = Products; };
+  000000000000000000000004 = { isa = PBXNativeTarget; buildConfigurationList = 000000000000000000000006; buildPhases = (00000000000000000000000B,00000000000000000000000D,); buildRules = (); dependencies = (); name = CheckKwiz; productName = CheckKwiz; productReference = 000000000000000000000008; productType = "com.apple.product-type.bundle.ui-testing"; };
+  000000000000000000000005 = { isa = XCConfigurationList; buildConfigurations = (000000000000000000000009,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Debug; };
+  000000000000000000000006 = { isa = XCConfigurationList; buildConfigurations = (00000000000000000000000A,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Debug; };
+  000000000000000000000007 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowTests.swift; sourceTree = "<group>"; };
+  000000000000000000000008 = { isa = PBXFileReference; explicitFileType = wrapper.cfbundle; path = CheckKwiz.xctest; includeInIndex = 0; sourceTree = BUILT_PRODUCTS_DIR; };
+  000000000000000000000009 = { isa = XCBuildConfiguration; name = Debug; buildSettings = {SWIFT_VERSION = 5.0; SDKROOT = iphoneos; CLANG_ENABLE_MODULES = YES; IPHONEOS_DEPLOYMENT_TARGET = 17.0; TARGETED_DEVICE_FAMILY = "1,2"; SUPPORTED_PLATFORMS = iphonesimulator; ONLY_ACTIVE_ARCH = YES;}; };
+  00000000000000000000000A = { isa = XCBuildConfiguration; name = Debug; buildSettings = {PRODUCT_BUNDLE_IDENTIFIER = app.kwiz.personal.qa.windowtests; PRODUCT_NAME = "$(TARGET_NAME)"; GENERATE_INFOPLIST_FILE = YES; LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";}; };
+  00000000000000000000000B = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (00000000000000000000000C,); runOnlyForDeploymentPostprocessing = 0; };
+  00000000000000000000000C = { isa = PBXBuildFile; fileRef = 000000000000000000000007; };
+  00000000000000000000000D = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+ };
+ rootObject = 000000000000000000000001;
+}

@@ -1,0 +1,497 @@
+/* Shared learning controls. Preserve native focus, text zoom and each theme's palette. */
+:root { --top:env(safe-area-inset-top,0px); --bottom:env(safe-area-inset-bottom,0px) }
+:root[data-ui-style="classic"] {
+  --digits: "Avenir Next", ui-rounded, system-ui, sans-serif;
+  --radius:18px; --shadow:0 3px 12px #13295204;
+}
+:root { scroll-padding-top:calc(var(--top) + 12px) }
+:root body :is(button,select,summary,a,input,textarea):focus-visible {
+  outline:3px solid var(--accent); outline-offset:3px;
+}
+:root .site-header { padding-top:var(--top) }
+:root body .hero :focus-visible, :root body .home-intro .elegant-tile:focus-visible {outline-color:#fff}
+:root body [hidden] {display:none!important}
+:root body :is(input,select,textarea) { min-width:0 }
+:root .accountBar {
+  display:flex;align-items:center;gap:12px;min-width:0;
+  font-size:.86rem;color:var(--muted);margin:-8px 0 12px;
+}
+.accountBar>span {display:flex;align-items:center;gap:7px;min-width:0;overflow-wrap:anywhere;margin-right:auto}
+.accountBar button {font-size:inherit;min-height:38px;flex-shrink:0}
+.accountBar .sync-button {flex-shrink:1;min-width:0;text-align:left}
+.accountBar .login-cta {border-color:var(--control);padding:6px 18px;color:var(--strong)}
+.accountBar [data-cloud] {overflow-wrap:anywhere}
+:root :is(.panel,.elegant-settings) .accountBar {margin:8px 0}
+#accountDialog {width:min(92vw,390px);padding:24px}
+#accountForm img {border-radius:12px;box-shadow:0 0 0 1px #0001}
+#accountForm h2 {margin:1em 0 .4em;font-size:1.45rem}
+#accountForm label, .study-form label:not(.row) {display:grid;gap:7px;min-width:0;font-size:.9rem;font-weight:550}
+#accountForm label {margin-top:14px}
+#accountForm input:not([type=checkbox]),.study-form :is(input:not([type=checkbox]),select) {width:100%;font-size:16px;min-height:46px;border:1px solid var(--control);border-radius:12px;background:var(--paper);padding:9px 12px}
+#accountForm p,.study-form p {font-size:.87rem;line-height:1.6;color:var(--muted);margin:0}
+#accountForm #accountError {color:var(--red);margin-bottom:10px}
+#accountForm #switchAccount {margin-top:12px}
+.study-form {display:grid;gap:16px;margin-top:16px}
+.study-form .form-pair,.study-form .presets {display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.study-form .presets {grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.study-form .presets button {font-size:.86rem;padding:6px;min-height:38px}
+.study-form .form-modes {gap:16px}
+.study-form .form-modes label {min-height:38px;font-size:.93rem}
+#practiceHint {min-height:2.6em}
+#accountForm .primary,.study-form .primary {min-height:46px}
+@media(max-width:600px) {
+  :root body :is(input:not([type="checkbox"], [type="radio"]),select,textarea) {font-size:max(16px,1rem)}
+  #accountDialog {padding:20px}
+  #accountForm label {margin-top:10px}
+  .study-form {gap:12px}
+  .study-form .form-pair {gap:10px}
+  #accountForm input:not([type=checkbox]), .study-form :is(input:not([type=checkbox]),select) {padding:9px}
+  :root .accountBar {margin:-6px 0 8px;font-size:.82rem}
+  .accountBar button {min-height:40px}
+}
+
+/* One main action, an adjustable daily goal and an explicit entry for custom sets. */
+:root[data-ui-style="classic"] .hero {
+  display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:1fr auto;
+  gap:18px 12px;align-content:center;align-items:center;
+  background:#164fbe; border-radius:24px;
+}
+:root[data-ui-style="classic"] .hero::before {
+  background:radial-gradient(ellipse at 83% 10%,#4387ef60,transparent 67%),linear-gradient(115deg,#113d9d,#1659c6 80%,#2769d0);
+}
+:root[data-ui-style="classic"] .hero::after {opacity:.32}
+:root .hero .hero-copy {grid-column:1;grid-row:1;max-width:100%}
+:root .hero .hero-copy h1 {margin:12px 0 5px;letter-spacing:.01em}
+:root .hero .hero-copy p {margin:0;overflow-wrap:anywhere}
+:root .hero .hero-actions {grid-column:1/-1;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+:root .hero-actions button, :root .hero-actions button:not(:disabled):hover {
+  font-size:.96rem;line-height:1.35;min-height:46px;border-radius:14px;padding:10px 18px;gap:9px;letter-spacing:0;
+}
+:root[data-ui-style="classic"] .hero .hero-actions .custom-action {
+  color:white;background:#ffffff14;border:1px solid #ffffff61;box-shadow:none;
+}
+:root[data-ui-style="classic"] .hero .hero-actions .custom-action:hover {background:#ffffff26}
+:root[data-ui-style="classic"] .hero .hero-meter,
+:root[data-ui-style="classic"] .hero .hero-meter:not(:disabled):hover {
+  pointer-events:auto;position:static;transform:none;grid-column:2;grid-row:1/3;
+  padding:5px;gap:6px;background:none;color:white;box-shadow:none;border:0;border-radius:18px;
+}
+:root .hero-ring-value {stroke:#a0f0d3}
+:root .hero .hero-ring-label {display:flex;align-items:center;gap:5px;color:#fff}
+:root .hero-meter:hover .hero-ring-label {text-decoration:underline;text-underline-offset:4px}
+:root .hero-ring {display:block}
+:root .hero-ring b {font-family:var(--digits)}
+:root[data-ui-style="classic"] body .quick .quick-item {
+  background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)
+}
+:root[data-ui-style="classic"] body .quick .quick-item:hover {background:var(--subtle);border-color:var(--control)}
+:root[data-ui-style="classic"] body .quick .quick-item[aria-pressed=true] {box-shadow:inset 0 0 0 1px var(--accent);border-color:var(--accent)}
+:root[data-ui-style="classic"] body .quick-item .tint {border-radius:11px}
+:root[data-ui-style="classic"] .bank-card {border-radius:var(--radius)}
+:root[data-ui-style="classic"] .bank-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+:root[data-ui-style="classic"] .bank-title {text-align:left;overflow-wrap:anywhere}
+:root[data-ui-style="classic"] .bank-card progress {height:6px}
+:root .hero .hero-ring {width:132px;height:132px}
+@media(max-width:1020px) {
+  :root .hero .hero-ring {width:104px;height:104px}
+  :root[data-ui-style="classic"] .hero {padding:22px}
+  :root[data-ui-style="classic"] .hero .hero-meter {grid-row:1}
+}
+@media(max-width:700px){
+  :root[data-ui-style="classic"] .hero {padding:18px 18px 17px;gap:15px 8px;border-radius:21px}
+  :root[data-ui-style="classic"] .hero .hero-meter,
+  :root[data-ui-style="classic"] .hero .hero-meter:not(:disabled):hover {grid-row:1;gap:1px;padding:0}
+  :root .hero .hero-copy h1 {font-size:1.38rem;margin:9px 0 5px}
+  :root .hero .hero-copy p {font-size:.81rem}
+  :root .hero .hero-ring {width:83px;height:83px}
+  :root .hero .hero-actions {gap:8px}
+  :root .hero-actions button,:root .hero-actions button:not(:disabled):hover {gap:6px;padding:9px 8px;font-size:.91rem;min-height:44px;flex:1.25;border-radius:12px}
+  :root .hero .hero-actions .custom-action {flex:1}
+  :root body .quick .quick-item {padding:11px 0 10px;gap:5px}
+  :root body .quick .quick-item .tint {width:32px;height:32px}
+}
+@media(max-width:355px){
+  :root[data-ui-style="classic"] .hero {padding:14px}
+  :root .hero-actions button, :root .hero-actions button:not(:disabled):hover {font-size:.83rem;padding-inline:4px}
+  :root .hero-actions button svg {width:15px}
+}
+@media(min-width:1021px){
+  :root .hero .hero-actions {grid-column:1;gap:10px}
+  :root .hero .hero-actions button {padding:10px 13px;font-size:.93rem}
+}
+
+/* Keep the photographic home readable at both the light window and shaded edges. */
+:root[data-ui-style="elegant"] body[data-page="首页"] {padding-bottom:0}
+:root[data-ui-style="elegant"] body[data-page="首页"] .site-header {padding-top:0}
+:root[data-ui-style="elegant"] body .home-intro {
+  padding:calc(14px + var(--top)) clamp(16px,5vw,64px) calc(7vh + var(--bottom));
+  min-height:100dvh;gap:16px;
+}
+:root[data-ui-style="elegant"] .home-intro .accountBar {
+  margin:0 auto;max-width:100%;width:max-content;
+  padding:1px 14px;gap:12px;border-radius:16px;background:#130f09aa
+}
+:root[data-ui-style="elegant"] body[data-page="首页"] .accountBar button {color:#fff;background:none;border:0;padding:4px}
+:root[data-ui-style="elegant"] .home-intro .elegant-title {margin:auto 0 0;text-shadow:0 1px 6px #140c00d9}
+:root[data-ui-style="elegant"] body .elegant-title p {color:white}
+:root[data-ui-style="elegant"] body[data-page="首页"] .elegant-tiles {
+  position:static;transform:none;margin:auto auto 0;max-width:630px;width:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px
+}
+:root[data-ui-style="elegant"] body .elegant-tiles .elegant-tile {
+  min-height:92px;gap:9px;padding:16px 20px;min-width:0;background:#1a1509a6;border:1px solid #fff3;
+}
+:root[data-ui-style="elegant"] body .elegant-tiles .elegant-tile:hover {background:#1e190fc9}
+:root[data-ui-style="elegant"] body .elegant-tiles .elegant-tile b {
+  font-size:.84rem;color:#ffe4b3;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;
+}
+:root[data-ui-style="elegant"] body .home-intro .elegant-title .goal-tag,
+:root[data-ui-style="elegant"] body .home-intro .elegant-links {
+  margin:16px auto 0;color:white;border-radius:18px;background:#15110599;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+}
+:root[data-ui-style="elegant"] body .home-intro .elegant-title .goal-tag {padding:8px 15px;min-height:42px}
+:root[data-ui-style="elegant"] body .home-intro .elegant-links {grid-column:1/-1;display:flex;justify-content:space-around;width:100%;margin-top:0}
+:root[data-ui-style="elegant"] body .home-intro .elegant-links button {background:none;color:#fff;font-size:.91rem;min-height:46px;padding:4px 8px}
+@media(max-width:700px){
+  :root[data-ui-style="elegant"] body .home-intro {padding:calc(12px + var(--top)) 16px calc(98px + var(--bottom))}
+  :root[data-ui-style="elegant"] body .home-intro .accountBar {align-self:flex-end;margin:0 0 0 54px;max-width:calc(100% - 54px);gap:8px;padding:1px 10px;font-size:.78rem}
+  :root[data-ui-style="elegant"] body .home-intro .accountBar>span .glyph {display:none}
+  :root[data-ui-style="elegant"] body .home-intro .elegant-title {margin-top:clamp(65px,18dvh,215px)}
+  :root[data-ui-style="elegant"] body .home-intro:not(:has(.accountBar)) .elegant-title {margin-top:clamp(92px,24dvh,250px)}
+  :root[data-ui-style="elegant"] body .elegant-tiles .elegant-tile {justify-content:flex-start;min-height:99px;padding:14px}
+  :root[data-ui-style="elegant"] body .elegant-tiles .elegant-tile span {font-size:1.06rem}
+  :root[data-ui-style="elegant"] body .elegant-tiles .elegant-tile b {font-size:.77rem}
+}
+@media(max-width:355px){
+  :root[data-ui-style="elegant"] body .home-intro .accountBar {gap:5px;padding:2px 7px}
+  :root[data-ui-style="elegant"] body .home-intro .elegant-tiles .elegant-tile {padding:12px}
+  :root[data-ui-style="elegant"] body .elegant-tiles .elegant-tile span {font-size:.93rem}
+}
+@media(min-width:701px) and (max-height:600px) {
+  :root[data-ui-style="elegant"] body .home-intro {padding:8px 32px 16px;gap:6px}
+  :root[data-ui-style="elegant"] body .home-intro .elegant-title h1 {font-size:38px}
+  :root[data-ui-style="elegant"] body .home-intro .elegant-title p {display:none}
+  :root[data-ui-style="elegant"] body .home-intro .elegant-title .goal-tag {margin-top:6px}
+  :root[data-ui-style="elegant"] body .elegant-tiles .elegant-tile {min-height:72px;padding:12px 20px}
+}
+
+/* Keep the stem, options and the thumb controls in the same place through grading. */
+:root body.focused main.shell {padding:calc(6px + var(--top)) 0 0}
+:root body.focused .study {min-height:calc(100dvh - var(--top) - 6px)}
+:root body.focused #studyProgress {
+  display:block;position:static;clip:auto;clip-path:none;overflow:hidden;width:100%;height:4px;
+  flex:none;opacity:1;margin:3px 0 0;background:var(--line)
+}
+:root body.focused .study-layout {display:flex;align-items:stretch;flex:1 0 auto;min-width:0}
+:root body.focused .workbench {flex:1 1 auto;min-width:0;min-height:0}
+:root body.focused .study-head {position:relative;z-index:6;min-height:50px}
+:root body.focused .study-menu {max-height:calc(100dvh - 96px - var(--top) - var(--bottom));overflow:auto}
+:root body.focused .question-box {display:block;min-width:0;width:100%;padding:0;margin:0;border:0;background:none;border-radius:0;box-shadow:none}
+:root body.focused .workbench .question-box .study-kicker {
+  display:flex;align-items:center;min-width:0;gap:10px;flex-wrap:wrap;margin:20px 0 0;padding:0;
+}
+:root .study-kicker .exam-label {font-size:.83rem;color:var(--accent)}
+:root body.focused .workbench .question-box>h1 {
+  margin:13px 0 0;font-size:calc(var(--question) + .06rem);line-height:1.58;word-break:normal;overflow-wrap:anywhere;
+}
+:root body.focused .answer-mode {
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  min-height:44px;margin:11px 0 7px;font-size:.85rem;color:var(--muted);
+}
+:root body.focused #crossButton {
+  background:none;color:var(--muted);font-size:.86rem;font-weight:500;line-height:1.2;min-height:42px;
+  padding:5px 10px;border-radius:12px;flex-shrink:0;gap:6px;border:1px solid transparent;
+}
+:root body.focused #crossButton[aria-pressed=true] {color:var(--accent);background:var(--wash);border-color:var(--accent)}
+:root body.focused .workbench .question-box>.options,
+:root body.focused .workbench .question-box>.response-area,
+:root body.focused .workbench .question-box>.response {margin-top:0;padding-top:0}
+:root body.focused .workbench .question-box>.response {padding:16px}
+:root body.focused .question-box .options {gap:10px}
+:root body.focused .options .option {
+  width:100%;border-radius:16px;min-height:60px;line-height:1.65;padding:11px 15px;
+  display:flex;gap:13px;align-items:center;flex-wrap:nowrap;box-shadow:none;
+}
+:root body.focused .option .notes {min-width:0;overflow-wrap:anywhere}
+:root body.focused .option em {line-height:1.4;align-items:center;font-size:.82rem}
+:root body.focused .option.excluded .notes {text-decoration:line-through;text-decoration-thickness:2px;color:var(--quiet)}
+:root body.focused .option.excluded b {text-decoration:line-through;background:var(--subtle);color:var(--muted)}
+:root body.focused .crossing .option {border-style:dashed;border-color:var(--control)}
+:root body.focused .workbench:has(.feedback) .study-side {margin:18px 0 0;padding:0;order:1}
+:root body.focused .study-side .feedback.panel {
+  padding:17px 20px;background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:none;margin:0;scroll-margin-top:14px;
+}
+:root body.focused .feedback .answer-heading {margin:13px 0 0;gap:8px;padding:12px 0 0;border-top:1px solid var(--line)}
+:root body.focused .feedback .answer-heading h2 {font-size:.94rem;margin:0}
+:root body.focused .feedback .why {display:block;-webkit-line-clamp:unset;overflow:visible;margin:6px 0 14px;color:var(--ink);line-height:1.7;font-size:var(--answer)}
+:root body.focused .feedback .concept {margin:0;min-height:50px;padding:9px 12px}
+:root body.focused .feedback .concept small {margin:2px 0 0}
+:root body.focused .feedback .reason-box {margin:10px 0 0}
+:root body.focused .feedback-more {margin:4px 0 0}
+:root body.focused .feedback-more>summary {min-height:42px;color:var(--muted)}
+:root body.focused .feedback-more[open]>summary .glyph:last-child {transform:rotate(180deg)}
+:root body.focused .workbench .actions {
+  position:sticky;bottom:0;z-index:4;order:2;margin-top:auto;padding:12px 0 calc(12px + var(--bottom));
+  background:var(--bg);gap:10px;border:0;box-shadow:none
+}
+:root body.focused .actions button {min-height:46px;border-radius:14px;gap:6px}
+:root[data-ui-style=classic] body.focused .workbench .actions .primary:not(:disabled) {background:var(--accent);color:var(--paper)}
+:root[data-ui-style=classic] body.focused .workbench .actions .soft {background:var(--wash);color:var(--strong)}
+:root[data-ui-style=classic] body.focused .workbench .actions .previous:not(:disabled) {background:var(--paper);color:var(--ink)}
+:root body.focused .actions #autoNext {
+  position:absolute;bottom:100%;right:0;font-size:.84rem;background:var(--paper);color:var(--ink);border:1px solid var(--control);
+  min-height:40px;border-radius:14px;overflow:hidden;box-shadow:0 4px 10px #0002;padding:6px 14px;
+}
+:root body.focused .actions #autoNext::after {content:'';display:block;position:absolute;height:3px;bottom:0;left:0;width:100%;background:var(--green);animation:next-bar var(--delay) linear;transform-origin:left}
+@keyframes next-bar { to {transform:scaleX(0)} }
+:root .study-rail {display:none}
+:root .sheet-content .sheet-summary {margin:0 0 8px}
+:root .sheet-content .sheet-summary button {min-height:36px;font-size:.84rem}
+:root .sheet-tabs {display:flex;flex-wrap:wrap;gap:6px;margin:13px 0}
+:root .sheet-tabs button {min-height:36px;font-size:.83rem;line-height:1.2;padding:6px 11px;gap:4px;border-radius:10px}
+:root .sheet-tabs button[aria-pressed=true] {color:var(--strong);background:var(--wash);border-color:var(--accent)}
+:root body .sheet-content .numbers {position:relative;gap:8px;margin-top:10px;padding:5px 4px;max-height:min(36dvh,390px)}
+:root body .sheet-content .numbers button {min-height:38px;line-height:1.2;font-size:.84rem}
+:root body .sheet-content .legend {gap:8px 12px;row-gap:6px;margin:11px 0}
+:root body .sheet-content .sheet-controls {margin:0}
+:root .sheet-content .sheet-controls :is(input,select,button){min-height:41px}
+:root body .sheet-content .sheet-controls input {width:68px}
+:root .sheet-content + .dialog-actions {margin:15px 0 0}
+:root body.focused :is(input,textarea,button,summary) {scroll-margin-bottom:calc(78px + var(--bottom))}
+:root body.focused #notice:not(:empty) {bottom:calc(82px + var(--bottom))}
+@media(min-width:1024px){
+  :root body.focused main.shell {width:min(100% - 76px,1120px);max-width:1120px}
+  :root body.focused .study-layout {gap:32px}
+  :root body.focused .study-rail {
+    width:clamp(322px,31vw,368px);min-width:0;flex:none;align-self:flex-start;position:sticky;
+    top:calc(var(--top) + 12px);display:grid;gap:14px;margin-top:22px;max-height:calc(100dvh - 24px - var(--top) - var(--bottom));overflow-y:auto;
+  }
+  :root .study-rail .sheet {display:block;padding:20px}
+  :root .study-rail .sheet h2 {margin:0 0 10px}
+  :root .study-rail .shortcuts-hint {display:flex;justify-content:center;gap:12px;font-size:.84rem;margin:0}
+  :root body.focused .workbench .actions {margin-top:20px;border-top:1px solid var(--line)}
+  :root body.focused .workbench .question-box>h1 {font-size:calc(var(--question) + .18rem)}
+}
+@media(max-width:700px){
+  :root body.focused main.shell {width:calc(100% - 32px)}
+  :root body.focused .study-head .head-icon {width:42px;height:44px;min-width:42px}
+  :root body.focused .study-head .exit {min-width:41px}
+  :root body.focused .study-head .position {min-width:0}
+  :root body.focused .study-head .timer {padding:4px;gap:3px}
+  :root body.focused .study-head:has(.timer) .head-book {display:none}
+  :root body.focused .workbench .question-box>h1 {font-size:var(--question);margin-top:11px}
+  :root body.focused .answer-mode {margin:8px 0 4px}
+  :root body.focused .workbench .question-box .study-kicker {margin-top:16px}
+  :root body.focused .options .option {padding:10px 13px;min-height:56px;gap:12px}
+  :root body.focused .question-box .options {gap:9px}
+  :root body.focused .workbench:has(.feedback) .study-side {margin-top:14px}
+  :root body.focused .study-side .feedback.panel {padding:14px}
+  :root body.focused .workbench .actions {padding:9px 0 calc(9px + var(--bottom));gap:8px}
+  :root body.focused .actions button {padding:9px;flex:1;min-width:0}
+  :root body.focused .actions button.primary {flex:1.4}
+  :root body.focused .actions .previous {flex:1}
+  :root body.focused .actions:has(#submitPick) button {flex:1;min-width:0}
+  :root body.focused .actions:has(#submitPick) button.primary {flex:1.4}
+}
+@media(max-width:374px){
+  :root body.focused .study-head .head-icon {width:39px;min-width:39px}
+  :root body.focused .study-head .head-tools {gap:0}
+  :root body.focused .study-head:has(.timer) .head-star {display:none}
+  :root body.focused .actions button {padding:7px 4px;font-size:.85rem}
+  :root body.focused .actions:has(#submitPick) button .glyph,
+  :root body.focused .actions:has(.grade-yes) button .glyph {display:none}
+  :root body.focused .option em .glyph {display:none}
+  :root body.focused .option em {font-size:.72rem}
+}
+@media(max-height:460px){
+  :root body.focused .workbench .actions {position:static}
+}
+@media(prefers-reduced-motion:reduce){
+  :root body.focused .actions #autoNext::after {animation:none}
+}
+
+:root[data-ui-style=elegant] body.focused .workbench .actions {
+  background:rgba(27,26,22,.84);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+  padding-inline:12px;border-radius:18px 18px 0 0;color:#fff;border:none;
+}
+:root[data-ui-style=elegant] body.focused .workbench .actions .primary:not(:disabled) {
+  background:#efd29e;color:#231a0d;
+}
+:root[data-ui-style=elegant] body.focused .workbench .actions .primary::after {display:none}
+:root[data-ui-style=elegant] body.focused .workbench .actions .previous:not(:disabled) {color:#fff}
+:root[data-ui-style=elegant] body.focused .study-layout .option:not(.bad,.good,.chosen) {background:#1e1a1577;color:#fffcf2}
+:root[data-ui-style=elegant] body.focused .study-layout .option b {color:#fff}
+:root[data-ui-style=elegant] body.focused .study-layout .option.good {background:#1a3e32dd;color:#d3ffe6;border-color:#9cc9af}
+:root[data-ui-style=elegant] body.focused .study-layout .option.bad {background:#5b2a25cc;color:#ffdad4;border-color:#f3afa6}
+:root[data-ui-style=elegant] body.focused .study-layout .option em {color:inherit}
+:root[data-ui-style=elegant] body.focused .study-layout .option.excluded * {color:#dad4cd;background:none}
+:root[data-ui-style=elegant] body.focused .study-layout :is(.answer-mode,#crossButton,.study-kicker .kicker-bank,.study-kicker .type-chip,.exam-label) {color:#fff}
+:root[data-ui-style=elegant] body.focused .study-layout #crossButton[aria-pressed=true] {background:#241c12b8;color:#ffe7b9;border-color:#ffda92}
+:root[data-ui-style=elegant] body.focused .workbench .study-side #feedback {background:#211d17dd;color:white;border-color:#fff2}
+:root[data-ui-style=elegant] body.focused #feedback :is(.why,.verdict span,.spent,.answer-heading h2,.feedback-more>summary) {color:#faf5e9}
+:root[data-ui-style=elegant] body.focused #feedback .concept {background:#ffffff12;color:white}
+:root[data-ui-style=elegant] body.focused #feedback .concept small {color:#ebdfcf}
+:root[data-ui-style=elegant] body.focused #feedback .answer-heading {border-color:#fff3}
+:root[data-ui-style=elegant] body.focused .study-rail .shortcuts-hint {color:white}
+:root[data-ui-style=elegant] body.focused .study-menu {background:#28251ff5}
+:root[data-ui-style=elegant] body.focused .study-menu :is(button,.study-menu-time) {color:white}
+@media(max-width:700px){
+  :root[data-ui-style=elegant] body.focused .workbench .actions {margin-inline:-16px;border-radius:0;padding-inline:16px}
+  :root[data-ui-style=elegant] body.focused .workbench .actions #autoNext {right:16px}
+}
+@media(prefers-color-scheme:dark) {
+  :root[data-ui-style=classic]:not([data-theme=light]) .bank-card .tint {color:var(--ink)}
+}
+
+/* Review and library */
+:root body .review-agenda {
+  display:flex;align-items:center;justify-content:space-between;gap:16px;margin:16px 0;
+  padding:12px 18px;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius)
+}
+:root body .review-agenda>button {
+  flex:1;display:flex;min-width:0;text-align:left;align-items:center;
+  gap:12px;background:none;border:none;padding:4px 0;color:var(--ink);box-shadow:none
+}
+:root body .review-agenda>button>.glyph {color:var(--accent)}
+.review-agenda>button small,.review-days .grow>small:last-child {display:block;margin-top:4px;font-weight:450}
+.schedule-link {color:var(--accent);display:inline-flex;align-items:center;gap:3px;font-size:.88rem;white-space:nowrap}
+#reviewAction p {margin:0 0 4px;color:var(--muted);font-size:.85rem}
+#reviewAction:not(:has(button,p)), #reviewAction>.row:empty {display:none}
+.review-days {max-height:54dvh;overflow:auto}
+.review-days .q-title {font-size:.92rem}
+.library-quick {display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+:root body .library-quick button {font-size:.86rem;padding:5px 14px;min-height:38px;color:var(--muted);border:1px solid var(--line);border-radius:12px}
+:root body .library-quick button[aria-pressed=true] {background:var(--wash);color:var(--strong);border-color:var(--accent)}
+.library-quick label {margin-left:auto}
+:root body #sortQuestions {width:auto;min-height:38px;color:var(--ink);background-color:transparent;border:1px solid var(--line);padding:4px 10px;border-radius:12px}
+:root .q-row .list-star[aria-pressed=true] {color:var(--gold);background:var(--honey)}
+.list-star[aria-pressed=true] .glyph {fill:currentColor}
+:root body .q-row button.quiet {min-height:42px}
+:root .q-row .q-title {line-height:1.65;overflow-wrap:anywhere}
+:root .q-row small {overflow-wrap:anywhere}
+:root .manager .filters select,:root .knowledge-filter select {
+  background-image:linear-gradient(45deg,transparent 50%,var(--quiet) 50%),linear-gradient(135deg,var(--quiet) 50%,transparent 50%);
+  background-position:calc(100% - 17px) 52%,calc(100% - 12px) 52%;
+  background-size:5px 5px;background-repeat:no-repeat;
+  appearance:none;-webkit-appearance:none;padding-right:28px;text-overflow:ellipsis;
+}
+:root .manager .search input {text-overflow:ellipsis}
+:root body .knowledge-filter {margin-top:6px}
+:root body #syncHint:not([hidden]) {padding:8px 12px;color:var(--gold);background:var(--honey);font-size:.82rem;border-radius:12px}
+:root body .reader-badge {font-weight:500}
+@media(max-width:700px){
+  :root body .review-agenda {display:block;padding:10px 12px;margin:12px 0}
+  :root body .review-agenda>button {width:100%;gap:8px;font-size:.91rem}
+  :root body .review-agenda small {font-size:.78rem}
+  :root body .schedule-link {font-size:.82rem}
+  #reviewAction:has(button,p) {padding-top:8px}
+  #reviewAction:has(button:only-child) .primary:only-child {width:100%}
+  :root body .library-quick {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+  :root body .library-quick button {font-size:.83rem;min-height:38px;padding:6px 0;border-radius:10px}
+  :root body[data-page="复习"] .library-quick {grid-template-columns:1.2fr 1.5fr .8fr 1fr}
+  :root body[data-page="复习"] .library-quick button {font-size:.77rem}
+  :root .library-quick label {grid-column:1/-1;margin-left:0;width:100%}
+  :root body #sortQuestions {width:100%;font-size:.93rem;min-height:39px;padding-inline:10px}
+  :root .knowledge-filter {display:flex;flex-direction:column-reverse;align-items:stretch;gap:8px}
+  :root .knowledge-filter select {width:100%;flex:0 0 auto}
+  :root body[data-page="复习"] .quick .quick-item {padding:8px 0;font-size:.76rem;gap:4px}
+  :root body[data-page="复习"] .quick .quick-item .tint {display:none}
+  :root body .manager .filters select {padding-left:11px;border-radius:11px}
+}
+@media(max-width:370px){
+  :root body .review-agenda>button>.glyph {display:none}
+  :root body .library-quick {gap:4px}
+  :root body[data-page="复习"] .library-quick button {font-size:.72rem}
+}
+
+:root body .manager #toggleFilters, .manager .filter-summary {display:none}
+:root .review-rest {display:flex;align-items:center;gap:10px;color:var(--muted);font-size:.88rem;padding:18px 0 5px;border-top:1px solid var(--line);margin-top:14px;flex-wrap:wrap}
+.review-rest>.glyph {color:var(--green)}
+.review-rest button {margin-left:auto}
+@media(max-width:700px){
+  :root body .manager #toggleFilters {display:inline-flex;grid-area:1 / 4;min-height:42px;font-size:.89rem;gap:4px;padding:5px 8px;border-radius:12px;white-space:nowrap}
+  :root body .manager #toggleFilters[aria-expanded=true] {background:var(--wash);color:var(--strong)}
+  :root body .manager .filters {grid-template-columns:minmax(0,1fr) minmax(0,1fr) 38px auto}
+  :root body .manager .filters .search {grid-column:1/3;min-width:0}
+  :root body .manager .filters #bankFilter,
+  :root body .manager .filters #typeFilter {grid-column:1/2}
+  :root body .manager .filters #topicFilter,
+  :root body .manager .filters #stateFilter {grid-column:2/-1}
+  :root body .manager .filters #typeFilter:has(+button) {grid-column:1/-1}
+  :root body .manager[data-filtered=false] .filters .search {grid-column:1/4}
+  :root body .manager[data-filtered=false] .filters .icon-button,
+  :root body .manager[data-expanded=false] :is(.filters select,.modes,.exam-time,.library-quick label) {display:none}
+  :root body .manager[data-expanded=false] .filter-summary:not(:empty) {display:block;margin:8px 2px;line-height:1.5;color:var(--muted);font-size:.8rem;overflow-wrap:anywhere}
+  :root body .review-rest button {width:100%;margin:3px 0}
+}
+
+/* Study history uses fill for volume and check marks for goals, with exact counts on every day. */
+:root .study-trend {align-items:center}
+.study-trend .period {gap:4px;border-radius:14px;background:var(--paper);padding:4px;border:1px solid var(--line)}
+:root body .period button {padding:6px 12px;border:0;min-height:34px;font-size:.86rem;background:none;border-radius:10px}
+:root body .period button[aria-pressed=true] {color:var(--strong);background:var(--wash)}
+.stat-grid .panel h3 {font-size:1.06rem;margin:0 0 6px;line-height:1.45}
+.stat-grid .calendar-panel h3 {margin:0}
+.stat-grid .calendar-panel {min-width:0}
+.study-calendar {
+  display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;
+  margin:20px 0 12px;text-align:center;
+}
+.study-calendar small {font-weight:520;padding-bottom:4px}
+:root body .study-calendar button {
+  border-radius:11px;min-height:40px;padding:0;position:relative;font:590 .95rem var(--digits);
+  background:var(--cell);color:var(--number,var(--ink));border:0;box-shadow:none
+}
+:root body .study-calendar button .glyph {position:absolute;right:3px;bottom:2px;stroke-width:3}
+:root body .study-calendar button[aria-current] {outline:2px solid var(--accent);outline-offset:1px}
+:root body .study-calendar button:focus-visible {outline:3px dashed var(--accent);outline-offset:2px}
+.calendar-caption {display:flex;align-items:center;gap:5px;font-size:.81rem;color:var(--muted);margin:15px 0}
+.calendar-caption i {display:block;width:14px;height:14px;flex-shrink:0;border-radius:4px;background:var(--cell)}
+.calendar-caption .push {display:flex;align-items:center;gap:4px}
+.heat-0 {--cell:var(--subtle)}
+.heat-1 {--cell:#dce9ff;--number:#173d86}
+.heat-2 {--cell:#b4cffc;--number:#122d58}
+.heat-3 {--cell:#3872ca;--number:#fff}
+.heat-4 {--cell:#134dab;--number:#fff}
+:root[data-ui-style=elegant] .heat-1 {--cell:#ffe8bf;--number:#4d3820}
+:root[data-ui-style=elegant] .heat-2 {--cell:#efc27f;--number:#33210a}
+:root[data-ui-style=elegant] .heat-3 {--cell:#8b5c26;--number:#fff}
+:root[data-ui-style=elegant] .heat-4 {--cell:#6d4011;--number:#fff}
+.stat-grid .focus-topic {margin:12px 0 4px;line-height:1.45;white-space:normal;border-radius:14px }
+.stat-grid .focus-topic span {min-width:0;overflow-wrap:anywhere}
+.stat-grid .stats-list .grow {overflow-wrap:anywhere}
+:root .stat-explain {font-size:.85rem;line-height:1.65}
+:root .day-overview .q-title {font-size:.94rem;overflow-wrap:anywhere}
+@media(max-width:700px){
+  :root body .study-calendar {gap:6px;margin:13px 0 10px}
+  :root body .study-calendar button {border-radius:9px;min-height:39px;font-size:.86rem}
+  :root body .calendar-caption {font-size:.78rem;gap:4px}
+  :root body .calendar-caption i {width:11px;height:11px}
+  :root body .stat-grid .panel {padding:16px}
+  :root body .period button {padding:5px 9px;min-height:36px}
+  :root body .calendar-panel>.link {font-size:.84rem}
+}
+@media(max-width:355px){
+  :root body .study-calendar {gap:5px}
+  :root body .study-calendar button {min-height:36px}
+  :root body .manager .filters {grid-template-columns:42% minmax(0,1fr) 34px auto;column-gap:6px}
+  :root body .manager #toggleFilters {padding-inline:3px}
+}
+
+/* The elegant exercise stays on a dark photograph even when menus use light mode. */
+:root[data-ui-style=elegant] body.focused .study-rail .sheet {
+  --el-text:#fffaf0;--el-text-2:#ddd5c8;--el-amber:#f2c98b;--el-on-amber:#201a12;
+  --el-surface:#29241f;--el-surface-2:#463f35;--el-good:#b5edcf;--el-bad:#ffbcb2;
+  --ink:#fffaf0;--muted:#ddd5c8;--accent:#f2c98b;--strong:#f2c98b;
+  --green:#b5edcf;--red:#ffbcb2;--paper:#29241f;--subtle:#463f35;
+  background:#201e19eb;color:#fffaf0;border:1px solid #ffffff26;
+}
+:root[data-ui-style=elegant] body.focused #feedback .concept>span {color:#f5d599}
+:root[data-ui-style=elegant] body.focused .study-rail .sheet .sheet-tabs button[aria-pressed=true] {
+  background:#f5d599;color:#201b12;
+}
+
+:root .topic-status {display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px}
+:root .topic-status button.link {min-height:36px;padding:4px 0}
+:root .topic-status > :last-child {grid-column:1/-1;width:100%;margin:0}
+:root .letter-key {font-size:.88rem;line-height:1.7;margin:4px 0 12px;color:var(--muted);overflow-wrap:anywhere}
+:root[data-ui-style=elegant] body.focused .letter-key {color:#eae3d9}

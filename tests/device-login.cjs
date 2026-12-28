@@ -1,0 +1,133 @@
+// Run on loopback immediately after accounts.cjs, never against a deployed user.
+// Each browser gets a brand new profile. No access to the user's browser sessions.
+const assert=require('node:assert/strict')
+const fs=require('node:fs'),os=require('node:os'),path=require('node:path')
+const {chromium,webkit}=require('playwright')
+const base='https://localhost:8799/'
+async function run(){
+  const scratch=fs.mkdtempSync(path.join(os.tmpdir(),'kwiz-profiles-'))
+  const active=new Set(),errors=[]
+  const shot=async(p,name)=>{if(process.env.QAT)await p.screenshot({path:path.join(process.env.QAT,'devices-'+name+'.png')})}
+  const close=async p=>{await p.context().close();active.delete(p.context())}
+  async function open(engine,id){
+    const args=engine===chromium?{channel:'chrome'}:{isMobile:true,hasTouch:true}
+    const ctx=await engine.launchPersistentContext(path.join(scratch,id),{
+      ...args,viewport:{width:390,height:844},locale:'zh-CN',ignoreHTTPSErrors:true,headless:true
+    })
+    active.add(ctx)
+    const p=ctx.pages()[0]||await ctx.newPage()
+    p.on('pageerror',e=>errors.push(e.message))
+    p.setDefaultTimeout(14000)
+    p.setDefaultNavigationTimeout(30000)
+    await p.goto(base)
+    return p
+  }
+  const audit=async(p,label)=>{
+    if(!process.argv.includes('--audit'))return
+    if(!await p.evaluate(()=>!!window.axe))await p.addScriptTag({path:require.resolve('axe-core/axe.min.js')})
+    const bad=await p.evaluate(async()=> (await axe.run(document)).violations.map(v=>[v.id,v.nodes[0].target.join(' ')]))
+    assert.deepEqual(bad,[],label)
+  }
+  const ready=async p=>await p.waitForFunction(()=>window.cloudMessage==='已同步'&&kwizUser==='test9')
+  async function login(p,remember=true,password='test-only-12'){
+    await p.locator('.login-cta').click()
+    const form=p.locator('#accountForm')
+    await form.locator('[name=name]').fill('test9')
+    await form.locator('[name=password]').fill(password)
+    assert(await form.locator('[name=keep]').isChecked())
+    if(!remember)await form.locator('[name=keep]').uncheck()
+    await form.locator('.primary').click()
+    await ready(p)
+    assert.equal(await p.evaluate(async()=>(await fetch('/session',{headers:{'X-Account':kwizUser}})).status),204)
+    const cookie=(await p.context().cookies(base)).find(c=>c.name==='__Host-user')
+    assert(cookie?.httpOnly&&cookie.secure&&cookie.sameSite==='Lax')
+    assert(remember?cookie.expires>Date.now()/1000+300*86400:cookie.expires<0,'remember policy')
+    assert(await p.evaluate(()=>!document.cookie.includes('__Host-user')))
+  }
+  try{
+    let p=await open(chromium,'web')
+    await p.getByText('注册',{exact:true}).click()
+    const form=p.locator('#accountForm')
+    await form.locator('[name=name]').fill('temporary')
+    await form.locator('[name=invite]').fill('no-real-invitation')
+    for(const sample of ['12345','1234567890123']){
+      await form.locator('[name=password]').fill(sample)
+      await form.locator('.primary').click()
+      assert.match(await p.locator('#accountError').textContent(),/6–12/)
+      assert.equal(await form.locator('[name=password]').inputValue(),sample)
+    }
+    await shot(p,'length')
+    await audit(p,'length')
+    await p.locator('#closeAccount').click()
+    await login(p)
+    await close(p)
+    p=await open(chromium,'web')
+    await ready(p)
+    console.log('✓ 桌面完整退出并重启后自动登录，粘贴过长密码不会被截断')
+    let phone=await open(webkit,'phone')
+    await login(phone)
+    await close(phone)
+    phone=await open(webkit,'phone')
+    await ready(phone)
+    console.log('✓ WebKit 独立配置重启恢复登录，两个设备互不覆盖')
+    await p.locator('.device-access').first().click()
+    await p.locator('#revokeOthers').waitFor()
+    assert.equal(await p.locator('#loginDevices li').count(),2)
+    await shot(p,'list')
+    await audit(p,'list')
+    await p.locator('[data-revoke]').first().click()
+    await p.locator('#confirmAction').click()
+    await p.waitForFunction(()=>document.querySelectorAll('#loginDevices li').length===1)
+    await phone.reload()
+    assert.equal(await phone.evaluate(()=>kwizHost),'guest')
+    await p.locator('#changePassword').click()
+    await p.locator('#accountForm [name=password]').fill('test-only-12')
+    await p.locator('#accountForm [name=next]').fill('short')
+    await p.locator('#accountForm .primary').click()
+    assert.match(await p.locator('#accountError').textContent(),/6–12/)
+    await audit(p,'change')
+    await p.locator('#accountForm [name=next]').fill('new777')
+    await p.locator('#accountForm .primary').click()
+    await p.locator('#accountDialog').waitFor({state:'hidden'})
+    await p.reload()
+    await ready(p)
+    await login(phone,false,'new777')
+    await phone.reload()
+    await ready(phone)
+    await p.locator('.device-access').first().click()
+    await p.locator('#revokeOthers').click()
+    await p.locator('#confirmAction').click()
+    await p.waitForFunction(()=>document.querySelectorAll('#loginDevices li').length===1)
+    const checks=await phone.evaluate(async()=>{
+      const probe=who=>fetch('/session',{headers:{'X-Account':who}}).then(r=>r.status)
+      return Promise.all([probe(kwizUser),probe('wrong')])
+    })
+    assert.deepEqual(checks,[401,401])
+    await phone.evaluate(()=>{unsaved=true;return cloudSync()})
+    await phone.waitForFunction(()=>window.cloudExpired)
+    await phone.evaluate(()=>{unsaved=false})
+    await phone.locator('#sessionLock').waitFor()
+    assert(!await phone.locator('#app').isVisible())
+    await phone.keyboard.press('Escape')
+    assert(await phone.locator('#sessionLock').isVisible())
+    await audit(phone,'session lock')
+    await phone.locator('#resumeAccount').click()
+    await phone.locator('#accountForm [name=password]').fill('new777')
+    await phone.locator('#accountForm .primary').click()
+    await phone.waitForFunction(()=>!window.cloudExpired&&!$('sessionLock').open&&window.cloudMessage==='已同步')
+    assert(await phone.locator('#app').isVisible())
+    console.log('✓ 被退出的设备遮住内容，返回键无法绕过，重新验证后在原页面继续')
+    console.log('✓ 退出指定设备、修改成六位密码、临时登录和退出其他设备')
+    await p.locator('#exitHere').click()
+    await p.locator('.login-cta').waitFor()
+    await close(p)
+    p=await open(chromium,'web')
+    assert.equal(await p.evaluate(()=>kwizHost),'guest')
+    assert.deepEqual(errors,[])
+    console.log('✓ 主动退出后完整重启仍为游客，页面无脚本错误')
+  }finally{
+    for(const ctx of active)await ctx.close()
+    fs.rmSync(scratch,{recursive:true,force:true})
+  }
+}
+run().catch(e=>{console.error(e);process.exitCode=1})

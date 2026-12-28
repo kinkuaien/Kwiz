@@ -1,0 +1,80 @@
+/* Kwiz 0.9.0 · 「UI 风格」双卡片选择器（显示设置弹窗，经典与典雅共用）
+   Only styles the new .ui-style-* elements, so the classic look is unchanged elsewhere. */
+.ui-style-picker {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 4px 0 6px;
+}
+@media (max-width: 299px) {
+  .ui-style-picker { grid-template-columns: minmax(0, 1fr); }
+}
+.ui-style-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--paper);
+  color: var(--ink);
+  text-align: left;
+  justify-content: flex-start;
+}
+.ui-style-card[aria-checked="true"] {
+  border-color: #0b57d0;
+  box-shadow: inset 0 0 0 1px #0b57d0;
+}
+.ui-style-card:focus-visible { outline: 2px solid #0b57d0; outline-offset: 2px; }
+.ui-style-preview {
+  position: relative;
+  display: block;
+  height: 84px;
+  margin-bottom: 8px;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.ui-style-preview i, .ui-style-preview b { position: absolute; display: block; }
+/* 经典缩略：浅灰蓝底、白色顶栏、蓝色横幅、两枚白色小卡 */
+.ui-style-preview.classic { background: #f0f4f9; }
+.ui-style-preview.classic i:first-child { left: 0; right: 0; top: 0; height: 12px; background: #fff; }
+.ui-style-preview.classic i:nth-child(2) { left: 10px; right: 10px; top: 20px; height: 26px; border-radius: 8px; background: #0b57d0; }
+.ui-style-preview.classic b { bottom: 9px; height: 16px; border-radius: 5px; background: #fff; }
+.ui-style-preview.classic b:nth-of-type(1) { left: 10px; width: calc(50% - 13px); }
+.ui-style-preview.classic b:nth-of-type(2) { right: 10px; width: calc(50% - 13px); }
+/* 典雅缩略：壁纸色渐变、半透明短横、两枚磨砂小块 */
+.ui-style-preview.elegant { background: linear-gradient(160deg, #6b5b2a, #1f4a3a 45%, #5a4a1e); }
+.ui-style-preview.elegant i:first-child {
+  left: 50%; top: 26px; width: 46px; height: 7px; margin-left: -23px;
+  border-radius: 999px; background: rgba(255,255,255,.72);
+}
+.ui-style-preview.elegant i:nth-child(2) { display: none; }
+.ui-style-preview.elegant b { bottom: 10px; height: 18px; border-radius: 5px; background: rgba(255,255,255,.16); }
+.ui-style-preview.elegant b:nth-of-type(1) { left: 10px; width: calc(50% - 13px); }
+.ui-style-preview.elegant b:nth-of-type(2) { right: 10px; width: calc(50% - 13px); }
+.ui-style-name { font-size: 15px; font-weight: 600; line-height: 1.35; }
+.ui-style-desc { font-size: 12px; font-weight: 400; line-height: 1.4; color: var(--muted); }
+.ui-style-check {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #0b57d0;
+  color: #fff;
+}
+.ui-style-card[aria-checked="true"] .ui-style-check { display: inline-flex; }
+.ui-style-check .glyph { stroke-width: 2.6; }
+:root[data-theme="dark"] .ui-style-card[aria-checked="true"] { border-color: #a8c7fa; box-shadow: inset 0 0 0 1px #a8c7fa; }
+:root[data-theme="dark"] .ui-style-check { background: #a8c7fa; color: #062e6f; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .ui-style-card[aria-checked="true"] { border-color: #a8c7fa; box-shadow: inset 0 0 0 1px #a8c7fa; }
+  :root:not([data-theme="light"]) .ui-style-check { background: #a8c7fa; color: #062e6f; }
+}

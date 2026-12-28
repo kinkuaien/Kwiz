@@ -1,0 +1,263 @@
+<dialog id="readerDialog" aria-labelledby="readerTitle">
+  <div class="reader-top">
+    <div class="row between">
+      <h2 id="readerTitle">生化原书</h2>
+      <button id="readerClose" class="quiet" type="button">返回</button>
+    </div>
+    <div id="readerBooks" role="group" aria-label="切换资料"></div>
+    <div class="reader-location">
+      <select aria-label="章节" id="readerChapter"></select>
+      <button class="quiet" id="readerOrigin" type="button">回到本题</button>
+    </div>
+  </div>
+  <div class="reader-paper" id="readerPaper" tabindex="0" role="region" aria-label="原书页面">
+    <div id="readerLoading" role="status"></div>
+    <button id="readerRetry" type="button" hidden>重新加载</button>
+    <img id="readerImage" hidden alt="">
+  </div>
+  <form class="reader-bottom" id="readerForm">
+    <button type="button" id="readerPrev" aria-label="上一页"></button>
+    <input aria-label="原书页码" name="number" type="number" inputmode="numeric" min="1" required>
+    <span id="readerCount"></span><button type="submit">跳转</button>
+    <button type="button" id="readerNext" aria-label="下一页"></button>
+    <button type="button" id="readerZoom">放大</button>
+  </form>
+</dialog>
+<style>
+html:has(#readerDialog[open]) {overflow:hidden}
+#readerDialog {
+  width:min(100vw,1080px);max-width:100vw;height:100dvh;max-height:100dvh;inset:0;margin:auto;
+  padding:var(--top) var(--ios-right,env(safe-area-inset-right)) var(--bottom) var(--ios-left,env(safe-area-inset-left));
+  border:0;overflow:hidden;background:var(--paper);color:var(--ink);border-radius:0;
+}
+#readerDialog[open] {display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#readerDialog .reader-top {padding:4px 16px 10px}
+#readerDialog .reader-top h2 {font-size:1.06rem;line-height:1.4;margin:0}
+#readerDialog #readerBooks {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 10px}
+#readerDialog button {font-size:.89rem;min-height:42px;border-radius:12px;line-height:1.2;padding:6px 10px;gap:3px}
+#readerDialog #readerBooks button {transition:none}
+#readerDialog #readerBooks button[aria-pressed=true] {color:var(--paper);background:var(--accent);border-color:var(--accent)}
+#readerDialog .reader-location {display:flex;align-items:center;gap:6px}
+#readerDialog #readerChapter {flex:1;width:0;font-size:16px;padding:6px 10px}
+#readerDialog .reader-paper {overflow:auto;background:#d8dce2;color:#273149;overscroll-behavior:contain;position:relative;text-align:center}
+#readerDialog .reader-paper:focus-visible {outline-offset:-4px}
+#readerDialog #readerLoading:not(:empty) {padding:24px 16px 12px;font-size:.94rem}
+#readerDialog #readerImage {display:block;height:auto;width:100%;max-width:850px;margin:0 auto;border-radius:0;cursor:zoom-in}
+#readerDialog #readerPaper[data-zoom="2"] #readerImage {max-width:none;width:200%}
+#readerDialog #readerPaper[data-zoom="3"] #readerImage {max-width:none;width:300%;cursor:zoom-out}
+#readerDialog .reader-bottom {display:flex;align-items:center;gap:8px;padding:9px 12px;justify-content:center}
+#readerDialog .reader-bottom input {width:64px;text-align:center;padding:5px;min-height:42px;font-size:16px}
+#readerDialog .reader-bottom span {font-size:.85rem;white-space:nowrap}
+#readerDialog .reader-bottom #readerZoom {min-width:52px}
+.reader-links {display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:10px 0 14px}
+:root body .reader-links button {padding:7px 11px;min-height:38px;font-size:.84rem;gap:5px}
+:root[data-ui-style=elegant] body.focused .reader-links button {background:#ffffff1c;color:#fff;border-color:#fff3}
+@media(max-width:375px) {
+  #readerDialog .reader-top {padding-inline:10px}
+  #readerDialog button {padding:6px}
+  #readerDialog .reader-bottom {gap:5px;padding:7px 6px}
+  #readerDialog .reader-bottom input {width:48px}
+  :root body .reader-links button {padding:6px 8px}
+}
+@media(max-height:480px){
+  #readerDialog .reader-top {display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);align-items:center;gap:10px;padding:3px 8px}
+  #readerDialog .reader-top h2 {display:none}
+  #readerDialog #readerBooks {margin:0;gap:3px}
+  #readerDialog #readerBooks button {font-size:.8rem;padding-inline:3px}
+  #readerDialog .reader-bottom {padding:3px}
+}
+@media(min-width:1080px){
+  #readerDialog {height:min(94dvh,1320px);border-radius:20px}
+}
+</style>
+<script>
+;(()=>{
+  const {names,starts}=/* KWIZ:INDEX */
+  const books=['高分笔记','原题册','通关解析'],short=['笔记','原题','解析'],sizes=[289,175,340]
+  const dlg=$('readerDialog'), paper=$('readerPaper'), image=$('readerImage'), form=$('readerForm')
+  const field=form.elements.number, chapter=$('readerChapter'), container=$('readerBooks')
+  const firstPages=[5,4,6]
+  let volume=0,positions=[...firstPages],anchor,controller,objectURL,lastRead,saveTimer,remember=false,hiddenPage
+  const valid=(n,i)=>Number.isInteger(n)&&n>=1&&n<=sizes[i]
+  const saved=()=>Array.isArray(db.reading?.positions)&&db.reading.positions.length===3&&db.reading.positions.every(valid)&&Number.isInteger(db.reading.volume)&&!!books[db.reading.volume]
+  const bookmark=()=>lastRead||(saved()?db.reading:null)
+  const current=()=>positions[volume]
+  const section=()=>Math.max(0,starts[volume].findLastIndex(n=>n<=current()))
+  let known
+  function reference(i){
+    const q=Q[i]
+    if(!q)return null
+    if(typeof q.sourceId==='string'&&q.sourceId.startsWith('review:')&&Array.isArray(q.sourcePages)&&q.sourcePages.length===3&&q.sourcePages.every(valid))return [...q.sourcePages]
+    known??=new Map(seed.map(row=>[row.bioId,row.note]))
+    const pages=[...(known.get(q.bioId||q.sourceId)||'').matchAll(/第\s*(\d+)\s*页/g)].map(m=>Number(m[1]))
+    return pages.length===3&&pages.every(valid)?pages:null
+  }
+  function release(){
+    image.hidden=true
+    image.removeAttribute('src')
+    if(objectURL)URL.revokeObjectURL(objectURL)
+    objectURL=undefined
+  }
+  function reset(){
+    controller?.abort()
+    controller=undefined
+    release()
+  }
+  function zoom(scale,event){
+    const original=Number(paper.dataset.zoom||1)
+    const oldWidth=image.clientWidth
+    const x=event?event.offsetX:paper.scrollLeft+paper.clientWidth/2
+    const y=event?event.offsetY:paper.scrollTop+paper.clientHeight/2
+    const scrollX=paper.scrollLeft,scrollY=paper.scrollTop
+    paper.dataset.zoom=scale
+    $('readerZoom').textContent=scale===3?'复原':scale===2?'3 倍':'放大'
+    const ratio=oldWidth?image.clientWidth/oldWidth:scale/original
+    paper.scrollTo(scale===1?0:scrollX+x*(ratio-1),scale===1?0:scrollY+y*(ratio-1))
+  }
+  function fail(message,canRetry){
+    $('readerLoading').textContent=message
+    $('readerRetry').hidden=!canRetry
+    $('readerZoom').disabled=true
+  }
+  function savePosition(){
+    clearTimeout(saveTimer)
+    if(!lastRead)return
+    db.reading=lastRead
+    lastRead=null
+    save()
+    const caption=$('readingCaption')
+    if(caption)caption.textContent='继续读原书'
+  }
+  async function load(resume=null){
+    reset()
+    if(!dlg.open)return
+    const n=current()
+    const ticket=new AbortController()
+    controller=ticket
+    chapter.value=section()
+    field.max=sizes[volume]
+    field.value=n
+    $('readerCount').textContent='/ '+sizes[volume]
+    $('readerPrev').disabled=n===1
+    $('readerNext').disabled=n===sizes[volume]
+    $('readerOrigin').hidden=!anchor||n===anchor[volume]
+    for(const [k,btn] of [...container.children].entries())btn.setAttribute('aria-pressed',String(k===volume))
+    zoom(1)
+    fail('正在读取'+books[volume]+'第 '+n+' 页…',false)
+    const timeout=setTimeout(()=>ticket.abort(),20000)
+    try{
+      const res=await fetch('/reference/'+volume+'/'+n,{cache:'no-store',headers:{'X-Account':kwizUser},signal:ticket.signal})
+      if(controller!==ticket)return
+      if(res.status===401||res.status===403)return fail('请返回首页，使用资料所属账号重新登录。',false)
+      if(!res.ok||!res.headers.get('Content-Type')?.startsWith('image/jpeg'))throw Error()
+      const blob=await res.blob()
+      if(controller!==ticket)return
+      objectURL=URL.createObjectURL(blob)
+      image.alt=books[volume]+' 第 '+n+' 页'
+      image.src=objectURL
+      await image.decode()
+      if(controller!==ticket)return
+      $('readerLoading').textContent=''
+      image.hidden=false
+      $('readerZoom').disabled=false
+      if(remember&&!resume){
+        // Commit only this decoded page. A failed/in-flight request in a different
+        // volume must never move that book's bookmark.
+        const prior=bookmark()
+        const changed=prior?.positions[volume]!==n
+        if(changed||prior?.volume!==volume){
+          const updated=Date.now()
+          const pages=[...(prior?.positions||firstPages)]
+          const pageTimes=prior?.pageTimes?.slice()||firstPages.map((_,i)=>prior?.volume===i?prior.updated:0)
+          pages[volume]=n
+          if(changed||!pageTimes[volume])pageTimes[volume]=updated
+          lastRead={volume,positions:pages,pageTimes,updated}
+          clearTimeout(saveTimer)
+          saveTimer=setTimeout(savePosition,700)
+        }
+      }
+      if(resume)zoom(resume.zoom)
+      paper.scrollTo(resume?.x||0,resume?.y||0)
+    }catch{
+      if(controller===ticket){
+        release()
+        fail('未能读取这一页，请检查网络后重试。',true)
+      }
+    }finally{clearTimeout(timeout)}
+  }
+  function move(n){
+    if(!valid(n,volume)){field.value=current();return}
+    const was=section()
+    positions[volume]=n
+    if(anchor&&was!==section())positions=starts.map((book,i)=>i===volume?n:book[section()])
+    load()
+  }
+  function open(id=null,book=0,source=null){
+    if(page==='练习'&&db.run?.pos<db.run?.items.length&&db.run.scores[db.run.pos]==null)return
+    cancelNext()
+    anchor=source||(id==null?null:reference(id))
+    remember=!anchor
+    const prior=bookmark()
+    volume=anchor?book:(prior?.volume??0)
+    positions=[...(anchor||prior?.positions||firstPages)]
+    hiddenPage=null
+    if(!dlg.open)dlg.showModal()
+    load()
+  }
+  function links(i){
+    const refs=reference(i)
+    if(!refs||!Number.isInteger(i))return ''
+    const outline=Q[i].sectionOnly
+    return `<div class="reader-links" role="group" aria-label="核对原书">${refs.map((n,k)=>
+      `<button type="button" onclick="kwizReader.open(${i},${k})" title="${books[k]} 第 ${n} 页${k===0?'起':''}">${outline&&k===2?'解析章节':short[k]} ${n}${icon('book-open',14)}</button>`).join('')}</div>`
+  }
+  function chapterLink(i){
+    if(!Number.isInteger(i)||!reference(i))return ''
+    return `<button class="link" onclick="kwizReader.open(${i},0)">${icon('book-open',15)}读笔记</button>`
+  }
+  const entry=()=>`<button class="soft" onclick="kwizReader.open()">${icon('book-open',16)}<span id="readingCaption">${saved()?'继续读原书':'查阅原书'}</span></button>`
+  $('readerClose').onclick=()=>dlg.close()
+  $('readerPrev').innerHTML=icon('chevron-left')
+  $('readerPrev').onclick=()=>move(current()-1)
+  $('readerNext').innerHTML=icon('chevron-right')
+  $('readerNext').onclick=()=>move(current()+1)
+  $('readerRetry').onclick=()=>load()
+  $('readerZoom').onclick=()=>zoom(1+Number(paper.dataset.zoom)%3)
+  image.onclick=e=>zoom(1+Number(paper.dataset.zoom)%3,e)
+  form.onsubmit=e=>{e.preventDefault();move(field.valueAsNumber)}
+  $('readerOrigin').onclick=()=>{positions=[...anchor];load()}
+  chapter.innerHTML=names.map((s,k)=>`<option value="${k}">${esc(s)}</option>`).join('')
+  chapter.onchange=()=>move(starts[volume][Number(chapter.value)])
+  container.innerHTML=books.map(name=>`<button type="button">${name}</button>`).join('')
+  ;[...container.children].forEach((btn,k)=>btn.onclick=()=>{
+    if(k===volume)return
+    if(remember)positions=[...(bookmark()?.positions||firstPages)]
+    volume=k
+    load()
+  })
+  dlg.addEventListener('keydown',e=>{
+    if(e.target.closest('select,input')||paper.dataset.zoom!=='1')return
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(current()+(e.key==='ArrowLeft'?-1:1))}
+  })
+  dlg.addEventListener('close',()=>{
+    reset()
+    hiddenPage=null
+    savePosition()
+  })
+  document.addEventListener('visibilitychange',()=>{
+    if(!dlg.open)return
+    if(document.hidden){
+      savePosition()
+      hiddenPage=image.hidden?null:{zoom:Number(paper.dataset.zoom),x:paper.scrollLeft,y:paper.scrollTop}
+      reset()
+    }else{
+      load(hiddenPage)
+      hiddenPage=null
+    }
+  })
+  window.addEventListener('pagehide',()=>{if(dlg.open){savePosition();reset();dlg.close()}})
+  window.kwizReader={open,links,entry,chapter:chapterLink,source:(pages,i)=>{
+    if(pages?.length===3&&pages.every(valid)&&Number.isInteger(i)&&i>=0&&i<3)open(null,i,[...pages])
+  }}
+})()
+</script>

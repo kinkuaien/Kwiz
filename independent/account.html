@@ -1,0 +1,207 @@
+<dialog id="sessionLock" aria-labelledby="lockTitle" aria-describedby="lockInfo">
+  <h2 id="lockTitle">请重新登录</h2>
+  <p id="lockInfo">这台设备已退出登录。已保存的练习进度仍在原账号下。</p>
+  <button class="primary full" id="resumeAccount">重新登录</button>
+  <button class="link full" id="backToEntry">返回入口</button>
+</dialog>
+<dialog id="accountDialog" aria-labelledby="accountTitle" aria-describedby="accountInfo">
+  <form id="accountForm" novalidate>
+    <div class="row between">
+      <img alt="" width="44" height="44">
+      <button type="button" class="quiet icon-button" aria-label="关闭" id="closeAccount"></button>
+    </div>
+    <h2 id="accountTitle">登录 Kwiz</h2>
+    <p class="muted" id="accountInfo"></p>
+    <label>用户名<input name="name" required autocomplete="username" autocapitalize="none" spellcheck="false" minlength="3" maxlength="32" placeholder="3–32 位字母、数字或下划线"></label>
+    <label><span id="passwordLabel">密码</span><input name="password" required type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false"></label>
+    <label hidden>邀请码<input name="invite" autocapitalize="none" spellcheck="false" autocomplete="off" placeholder="一次性邀请码"></label>
+    <label hidden>设置新密码<input name="next" type="password" autocomplete="new-password" autocapitalize="none" spellcheck="false" placeholder="6–12 位新密码"></label>
+    <div class="account-options">
+      <label id="keepLabel" class="row"><input type="checkbox" name="keep" checked>保持登录</label>
+      <button type="button" class="link" id="showPassword" aria-pressed="false">显示密码</button>
+    </div>
+    <p id="keepHint"></p>
+    <p role="alert" id="accountError"></p>
+    <button class="primary full">登录账户</button>
+    <button type="button" id="switchAccount" class="link full"></button>
+  </form>
+</dialog>
+<script>
+$('sessionLock').oncancel=event=>event.preventDefault()
+$('resumeAccount').onclick=()=>account()
+$('backToEntry').onclick=()=>location.reload()
+function account(mode='login'){
+  const dialog=$('accountDialog'), f=$('accountForm'), fields=f.elements
+  const register=mode==='register', update=mode==='password'&&member
+  const submit=f.querySelector('.primary'), toggle=$('showPassword')
+  const change=$('switchAccount'), close=$('closeAccount'), msg=$('accountError')
+  if(submit.disabled)return
+  f.reset()
+  f.querySelector('img').src=document.querySelector('link[rel=icon]').href
+  close.innerHTML=icon('x',21)
+  close.onclick=()=>dialog.close()
+  function show(visible){
+    for(const input of [fields.password,fields.next])input.type=visible?'text':'password'
+    toggle.textContent=visible?'隐藏密码':'显示密码'
+    toggle.setAttribute('aria-pressed',String(visible))
+  }
+  function pending(on){submit.disabled=change.disabled=close.disabled=on}
+  function clearError(){
+    msg.textContent=''
+    for(const input of f.querySelectorAll('[aria-invalid]')){
+      input.removeAttribute('aria-invalid')
+      input.removeAttribute('aria-describedby')
+    }
+  }
+  function invalid(field,text){
+    msg.textContent=text
+    field.setAttribute('aria-invalid','true')
+    field.setAttribute('aria-describedby','accountError')
+    field.focus()
+  }
+  function newPassword(on){
+    fields.next.parentElement.hidden=fields.next.disabled=!on
+    fields.next.required=on
+    $('passwordLabel').textContent=on?'原密码':'密码'
+  }
+  function passwordRules(field,on){
+    // Count Unicode code points like the server. Never truncate a pasted password.
+    if(on){
+      field.pattern='.{6,12}'
+      field.setAttribute('passwordrules','minlength: 6; maxlength: 12;')
+    }else{
+      field.removeAttribute('pattern')
+      field.removeAttribute('passwordrules')
+    }
+  }
+  const valid=value=>Array.from(value).length>=6&&Array.from(value).length<=12
+  clearError()
+  show(false)
+  toggle.onclick=()=>show(fields.password.type==='password')
+  dialog.oncancel=e=>{if(submit.disabled)e.preventDefault()}
+  dialog.onclose=()=>{show(false);f.reset();clearError()}
+  f.oninput=clearError
+  fields.password.autocomplete=register?'new-password':'current-password'
+  fields.password.placeholder=register?'6–12 位密码':'请输入密码'
+  passwordRules(fields.password,register)
+  passwordRules(fields.next,true)
+  fields.invite.required=register
+  fields.invite.disabled=!register
+  fields.invite.parentElement.hidden=!register
+  newPassword(update)
+  $('keepLabel').hidden=$('keepHint').hidden=update
+  fields.keep.disabled=update
+  fields.keep.onchange=()=>{
+    $('keepHint').textContent=fields.keep.checked?'在这台设备上自动登录。公用设备请取消勾选。':'临时登录，最长 12 小时。使用后请退出。'
+  }
+  fields.keep.onchange()
+  fields.name.readOnly=member
+  if(member)fields.name.value=kwizUser
+  submit.textContent=update?'保存新密码':register?'注册账户':'登录账户'
+  $('accountTitle').textContent=update?'修改密码':register?'注册 Kwiz':'登录 Kwiz'
+  $('accountInfo').textContent=update?'设置 6–12 位新密码。保存后其他设备会退出登录。':
+    register?'设置 6–12 位密码，使用一次性邀请码注册。':
+    member?'重新登录原账号，继续同步这台设备上的进度。':'同步题库、进度和错题。游客记录单独保留。'
+  change.hidden=member
+  change.textContent=register?'已有账号，去登录':'有邀请码？注册账户'
+  change.onclick=()=>account(register?'login':'register')
+  f.onsubmit=async e=>{
+    e.preventDefault()
+    if(submit.disabled)return
+    clearError()
+    if(!/^[a-zA-Z0-9_]{3,32}$/.test(fields.name.value.trim()))return invalid(fields.name,'用户名请使用 3–32 位字母、数字或下划线')
+    if(register&&!valid(fields.password.value))return invalid(fields.password,'密码需为 6–12 位')
+    if(!fields.password.value)return invalid(fields.password,'请输入密码')
+    if(register&&!fields.invite.value.trim())return invalid(fields.invite,'请输入邀请码')
+    if(!fields.next.disabled){
+      if(!valid(fields.next.value))return invalid(fields.next,'新密码需为 6–12 位')
+      if(fields.next.value===fields.password.value)return invalid(fields.next,'新密码不能与原密码相同')
+    }
+    const data=new FormData(f)
+    data.delete('keep')
+    data.set('remember',fields.keep.checked?'1':'0')
+    pending(true)
+    try{
+      const res=await fetch(update?'/password':register?'/register':'/login',{
+        method:'POST',body:data,headers:update?{'X-Account':kwizUser}:{},signal:AbortSignal.timeout(25000)})
+      if(res.ok){
+        if(update){dialog.close();notify('密码已更新，其他设备已退出');window.cloudSync?.();return}
+        document.activeElement?.blur()
+        if(member&&window.cloudExpired&&window.resumeCloudSession){
+          dialog.close()
+          window.resumeCloudSession()
+          return
+        }
+        location.reload()
+        return
+      }
+      if(res.status===428){
+        newPassword(true)
+        submit.textContent='修改密码并登录'
+        $('accountInfo').textContent='原密码已验证。请设置 6–12 位新密码，以后用新密码登录。'
+        fields.next.focus()
+        return
+      }
+      msg.textContent=res.status<500?(await res.text()).slice(0,150):'登录服务暂不可用，请稍后重试'
+    }catch{msg.textContent='未能连接云端，请检查网络后重试'}
+    finally{pending(false)}
+  }
+  if(!dialog.open)dialog.showModal()
+  dialog.scrollTop=0
+  fields[member?'password':'name'].focus()
+}
+async function showLoginDevices(){
+  if(!member)return
+  if(window.cloudExpired)return account()
+  openModal('账号与设备','<div id="loginDevices" role="status">正在获取登录设备…</div>')
+  const box=$('loginDevices')
+  async function request(path,id){
+    const headers={'X-Account':kwizUser}
+    if(id)headers['X-Device']=id
+    const response=await fetch(path,{method:id?'POST':'GET',cache:'no-store',headers,signal:AbortSignal.timeout(15000)})
+    if(response.status===401){window.cloudSync?.();throw Error('请重新登录后查看设备。')}
+    if(!response.ok)throw Error('无法更新设备，请重新查看。')
+    return response
+  }
+  function retry(){
+    if(box.isConnected&&modal.open)box.innerHTML='<p>未能获取登录设备，请检查网络或重新登录。</p><button onclick="showLoginDevices()">重试</button>'
+  }
+  try{
+    const rows=await (await request('/devices')).json()
+    if(!box.isConnected||!modal.open)return
+    box.removeAttribute('role')
+    box.innerHTML=`<div class="device-user"><strong>${esc(kwizUser)}</strong><button class="link" id="changePassword">修改密码</button></div>
+      <h3>登录设备</h3><p class="muted">App 和浏览器分开登录。退出设备后，需要重新输入密码。</p>
+      <ul>${rows.map((d,i)=>`<li><div><strong>${esc(d.label)}</strong>
+        <small>${d.remember?'保持登录':'临时登录'}${d.seen?' · '+esc(dateTime(d.seen)):''}</small></div>
+        ${d.active?'<span>本设备</span>':d.id?`<button class="link" data-revoke="${i}" aria-label="退出 ${esc(d.label)}">退出</button>`:''}</li>`).join('')}</ul>
+      ${rows.length>1?'<button class="full" id="revokeOthers">退出其他设备</button>':''}
+      <button class="link full" id="exitHere">退出本设备</button>`
+    $('changePassword').onclick=()=>{modal.close();account('password')}
+    $('exitHere').onclick=()=>{modal.close();signOut()}
+    function revoke(id,label){
+      ask('退出'+label+'？','该设备下次连接云端时会要求重新登录。已保存的题库和进度会保留。','确认退出',async()=>{
+        try{await request('/revoke',id);notify('设备已退出')}
+        catch{notify('未能退出，请重新检查设备列表')}
+        if(!modal.open&&['首页','设置','备份'].includes(page))showLoginDevices()
+      },true)
+    }
+    box.querySelectorAll('[data-revoke]').forEach(button=>button.onclick=()=>{
+      const row=rows[Number(button.dataset.revoke)]
+      revoke(row.id,row.label)
+    })
+    if($('revokeOthers'))$('revokeOthers').onclick=()=>revoke('others','其他设备')
+  }catch{retry()}
+}
+async function signOut(force=false){
+  if(!force && (unsaved || stale || writingPictures || window.hasCloudChanges?.())){
+    ask('仍有未同步的更改','进度会留在这台设备的原账号下。建议先同步或导出备份，再退出登录。','仍要退出',()=>signOut(true),true)
+    return
+  }
+  try{
+    const res=await fetch('/logout',{method:'POST',signal:AbortSignal.timeout(15000)})
+    if(!res.ok)throw Error()
+    location.reload()
+  }catch{notify('退出失败，请检查网络后重试')}
+}
+</script>
