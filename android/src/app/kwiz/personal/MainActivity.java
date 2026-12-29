@@ -155,6 +155,7 @@ public final class MainActivity extends Activity {
     }
     private static boolean entry(String url){return CLOUD.equals(url)||LOCAL.equals(url);}
     private void open(boolean offline){
+        if(CLOUD.endsWith(".invalid/"))offline=true;
         if(browser==null)createWebView();
         browser.stopLoading();
         beginLoad(offline);

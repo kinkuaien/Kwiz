@@ -71,7 +71,7 @@ final class QuizController: UIViewController, WKNavigationDelegate, WKUIDelegate
             deck = bar
         }
         installLoadingView()
-        openCloud()
+        if cloud.host?.hasSuffix(".invalid") == true { openLocal() } else { openCloud() }
     }
 
     private func installLoadingView() {

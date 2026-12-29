@@ -17,7 +17,7 @@ for(const value of ['"bioId":','__KWIZ_USER__','demo_owner','/reference/','tempo
 }
 const expected=['AndroidManifest.xml','res/drawable/mark.xml','res/drawable-nodpi-v4/kwiz.png','res/mipmap-anydpi-v26/ic_launcher.xml','resources.arsc','assets/Kwiz.html','assets/bridge.js','classes.dex','META-INF/KWIZ.SF','META-INF/KWIZ.RSA','META-INF/MANIFEST.MF']
 let cert
-for(const [title,id] of [['Kwiz','app.kwiz.personal'],['Kwiz HD','app.kwiz.personal.hd']]){
+for(const [title,id] of [['Kwiz','app.kwiz.community'],['Kwiz HD','app.kwiz.community.hd']]){
   const name=title+' '+version
   const apk=path.join(root,'dist',name,name+'.apk')
   const info=sdk('aapt','dump','badging',apk)

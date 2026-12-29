@@ -48,7 +48,9 @@ function planSettings(){
     notify(ok?'学习计划已保存':'计划已调整，请导出备份')
   }
 }
+const offlineBuild='kwiz.example.invalid'.endsWith('.invalid') && ['ios','android'].includes(kwizHost)
 function accountBar(){
+  if(offlineBuild)return ''
   if(guest)return `<div class="accountBar"><span>${icon('hard-drive',16)}游客 · 本机保存</span>
     <button class="link" onclick="account('register')">注册</button>
     <button class="login-cta" onclick="account()">登录</button></div>`
@@ -62,6 +64,7 @@ function syncButton(){
   return `<button class="link sync-button" onclick="if(window.cloudExpired&&member)account();else window.cloudSync?.()" title="检查并同步"><span data-cloud>${esc(window.cloudMessage||'正在同步…')}</span>${icon('refresh-cw',14)}</button>`
 }
 function cloudPanel(){
+  if(offlineBuild)return '<section class="panel"><h2>本地版</h2><p>题库与进度仅保存在本机，请定期导出备份。</p></section>'
   const local=(window.webkit?.messageHandlers?.studyCloud||androidApp)?`
     <p class="muted">本地版可离线使用，与游客和账号进度分开保存。</p>
     <button onclick="openDeviceLibrary()">打开本地版</button>`:''

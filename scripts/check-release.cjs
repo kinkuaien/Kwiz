@@ -26,7 +26,7 @@ try{
  const exe=path.join(app,'Kwiz')
  const info=JSON.parse(command('plutil','-convert','json','-o','-',path.join(app,'Info.plist')))
  assert.equal(info.CFBundleName+' '+info.CFBundleShortVersionString,name)
- assert.equal(info.CFBundleIdentifier,'app.kwiz.personal')
+ assert.equal(info.CFBundleIdentifier,'app.kwiz.community')
  const buildNumber=fs.readFileSync(path.join(root,'ios/build.sh'),'utf8').match(/<key>CFBundleVersion<\/key><string>(\d+)<\/string>/)[1]
  assert.equal(info.CFBundleVersion,buildNumber)
  const binary=fs.readFileSync(exe)

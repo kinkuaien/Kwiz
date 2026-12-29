@@ -48,7 +48,7 @@ const assert=require('node:assert/strict')
   console.log('Desktop and mobile demo sync passed')
  }
  await p.getByRole('button',{name:'退出登录',exact:true}).click()
- await p.waitForFunction(()=>!member&&Q.length===10)
+ await p.waitForFunction(()=>document.documentElement.dataset.host==="guest"&&typeof Q!=="undefined"&&Q.length===10)
  console.log('passed')
  }finally{await browser.close()}
 })()

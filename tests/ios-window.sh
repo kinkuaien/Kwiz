@@ -42,7 +42,7 @@ cp assets/kwiz.png "$tmp/assets/"
 cp dist/Kwiz.html "$tmp/dist/"
 cp ios/GlassNavigation.swift ios/bridge.js "$tmp/ios/"
 # Use the ordinary build recipe with a different simulator-only identifier.
-sed -e 's/^node scripts\/portable.cjs$/:/' -e 's/app\.kwiz\.personal/app.kwiz.qa.window/g' ios/build.sh >"$tmp/ios/build.sh"
+sed -e 's/^node scripts\/portable.cjs$/:/' -e 's/app\.kwiz\.community/app.kwiz.qa.window/g' ios/build.sh >"$tmp/ios/build.sh"
 sed -E 's|let cloud = URL\(string:"https://[^"]+"\)!|let cloud = URL(string:"https://127.0.0.1:1/")!|' ios/Kwiz.swift >"$tmp/ios/Kwiz.swift"
 grep -Fq 'https://127.0.0.1:1/' "$tmp/ios/Kwiz.swift"
 grep -Fq 'app.kwiz.qa.window' "$tmp/ios/build.sh"

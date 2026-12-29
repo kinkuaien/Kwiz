@@ -4,6 +4,8 @@
 
 ![安卓 HD 双栏练习](docs/previews/Android-HD-Study/Kwiz%20HD%200.13.2.png)
 
+[下载安装包](https://github.com/kinkuaien/Kwiz/releases/latest) · 安卓手机与 HD 提供签名 APK，iPhone 与 iPad 共用未签名 IPA。
+
 ## 快速开始
 
 下载本仓库并解压，用浏览器打开 `index.html`。内置 10 道示例题。点击「导入题库」可使用自己的资料，模板见 [Markdown](template.md)、[CSV](template.csv)、[JSON](template.json) 和 [Excel](template.xlsx)。
@@ -23,7 +25,7 @@ node --test tests/merge.cjs tests/session.mjs
 | [ios](ios) | `bash ios/build.sh` | 需 macOS 和 Xcode 27.3，生成 iPhone 和 iPad 通用未签名 IPA，安装需自有签名 |
 | [independent](independent) | `node independent/build.cjs` | 自托管账号与同步服务，使用 Cloudflare Workers 和 Durable Objects |
 
-公开版中 `kwiz.example.invalid` 是占位域名。未部署服务时请使用「打开本地版」。部署后将源码、校验脚本和测试里的占位域名统一替换为自己控制的 HTTPS 主机名，然后重建客户端。发布自己的应用时请同时设置独立的应用标识和签名。
+公开版中 `kwiz.example.invalid` 是占位域名。公开安装包默认启动本地版，不连接私人服务。部署后将源码、校验脚本和测试里的占位域名统一替换为自己控制的 HTTPS 主机名，然后重建客户端。发布自己的应用时请同时设置独立的应用标识和签名。
 
 ## 在本机测试同步
 
@@ -54,7 +56,7 @@ PATH="$PWD/node_modules/.bin:$PATH" bash tests/local-cloud.sh
 
 ## 资料与隐私
 
-本仓库提供 Kwiz 0.13.2 的公开源码快照。未附带私人题库、书籍、OCR 输出、用户数据、生产配置、签名、历史安装包或旧 Git 记录。请将个人资料、备份和签名目录保存在仓库外。
+本仓库提供 Kwiz 0.13.3 的公开源码快照。未附带私人题库、书籍、OCR 输出、用户数据、生产配置、签名、历史安装包或旧 Git 记录。请将个人资料、备份和签名目录保存在仓库外。
 
 原书索引、校对和识别脚本保留在 [scripts](scripts)。原版的专用课程构建仅适用于与原有结构匹配且有权使用的资料，需要自行准备 `dist/Bio/` 下的 bank.json、review.json 和 pages，调整静态目录并显式设置 `KWIZ_INCLUDE_COURSE=1`。通用用户可直接在界面导入题库。
 

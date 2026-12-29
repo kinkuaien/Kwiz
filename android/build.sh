@@ -11,7 +11,7 @@ if [[ ! -x "$tools/aapt2" || ! -f "$platform" ]]; then
 fi
 if [[ -n "${JAVA_HOME:-}" ]];then export PATH="$JAVA_HOME/bin:$PATH"; fi
 for cmd in java javac keytool jar node zip openssl; do command -v "$cmd" >/dev/null; done
-keys="${KWIZ_SIGNING_DIR:-$HOME/.android/kwiz-signing}"
+keys="${KWIZ_SIGNING_DIR:-$HOME/.android/kwiz-public-signing}"
 case "${1:-}" in
     --init-key)
         # Refuse to replace even a partially restored signing directory.
@@ -67,5 +67,5 @@ function package_android() {
     cp "$dir/signed.apk" "$apk"
     echo "$apk ($(wc -c <"$apk"|tr -d ' ') bytes)"
 }
-package_android "Kwiz" app.kwiz.personal
-package_android "Kwiz HD" app.kwiz.personal.hd
+package_android "Kwiz" app.kwiz.community
+package_android "Kwiz HD" app.kwiz.community.hd

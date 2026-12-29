@@ -53,7 +53,8 @@ async function exercise(engine){
       await p.waitForFunction(()=>sent.some(m=>m.kind==='ready'))
     }
     assert.deepEqual(await p.evaluate(()=>[tabletMode,androidApp,Q.length]),[pad,!ios,10])
-    await p.getByText('返回云题库',{exact:true}).tap()
+    assert.equal(await p.getByText('返回云题库',{exact:true}).count(),0)
+    await p.evaluate(()=>switchDeviceLibrary())
     await p.waitForFunction(ios=>sent.some(m=>m.kind===(ios?'cloud':'switch')),ios)
     if(ios){
       const state=async(visible,rail,selected,count=5)=>{

@@ -32,11 +32,11 @@ xcrun actool "$tmp/Assets.xcassets" --compile "$app" --platform "$sdk" --minimum
 cat >"$app/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <plist version="1.0"><dict>
-<key>CFBundleIdentifier</key><string>app.kwiz.personal</string>
+<key>CFBundleIdentifier</key><string>app.kwiz.community</string>
 <key>CFBundleName</key><string>Kwiz</string>
 <key>CFBundleExecutable</key><string>Kwiz</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleVersion</key><string>15</string>
+<key>CFBundleVersion</key><string>16</string>
 <key>CFBundleShortVersionString</key><string>$version</string>
 <key>CFBundleDevelopmentRegion</key><string>zh_CN</string>
 <key>CFBundleSupportedPlatforms</key><array><string>$platform</string></array>
@@ -62,7 +62,7 @@ PLIST
 if [[ $sdk == iphonesimulator ]]; then
   codesign --force -s - "$app"
   xcrun simctl install "$1" "$app"
-  xcrun simctl launch "$1" app.kwiz.personal
+  xcrun simctl launch "$1" app.kwiz.community
 else
   if codesign -d "$app/Kwiz" 2>/dev/null; then codesign --remove-signature "$app/Kwiz"; fi
   (cd "$tmp"; zip -qr Kwiz.ipa Payload)
