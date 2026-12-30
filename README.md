@@ -61,3 +61,7 @@ PATH="$PWD/node_modules/.bin:$PATH" bash tests/local-cloud.sh
 原书索引、校对和识别脚本保留在 [scripts](scripts)。原版的专用课程构建仅适用于与原有结构匹配且有权使用的资料，需要自行准备 `dist/Bio/` 下的 bank.json、review.json 和 pages，调整静态目录并显式设置 `KWIZ_INCLUDE_COURSE=1`。通用用户可直接在界面导入题库。
 
 [更新记录](CHANGELOG.md) · [产品说明](docs/Kwiz-PRD.md) · [测试](docs/QA.md) · [技术选型](docs/REFERENCES.md) · [第三方依赖与许可](vendor)
+
+## 开发维护
+
+[工程约定与验收](CONTRIBUTING.md) · [当前任务与交接](HANDOFF.md)
